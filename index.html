@@ -599,7 +599,6 @@
         table.grid-table tbody tr.row-container { box-shadow: inset 3px 0 0 #0284c7; background: rgba(2, 132, 199, 0.06); }
         table.grid-table tbody tr.row-prioridade { box-shadow: inset 3px 0 0 #d97706; background: rgba(217, 119, 6, 0.07); }
         table.grid-table tbody tr.row-container.row-prioridade { box-shadow: inset 4px 0 0 #dc2626; background: rgba(220, 38, 38, 0.08); }
-        table.grid-table tbody tr.drag-fill-target { outline: 2px dashed var(--accent); background: var(--accent-soft) !important; }
 
         table.grid-table tbody td {
             border-bottom: 1px solid var(--border-color);
@@ -615,27 +614,6 @@
             width: 100%;
             height: 100%;
             position: relative;
-        }
-
-        .fab-fill-handle {
-            width: 14px;
-            height: 14px;
-            border-radius: 2px;
-            background: var(--accent);
-            color: #ffffff;
-            font-size: 9px;
-            font-weight: 800;
-            line-height: 14px;
-            text-align: center;
-            cursor: ns-resize;
-            margin-right: 4px;
-            flex-shrink: 0;
-            opacity: 0.85;
-        }
-
-        .fab-fill-handle:hover {
-            opacity: 1;
-            transform: scale(1.1);
         }
 
         .cell-input, .cell-select {
@@ -939,7 +917,7 @@
                     <h1 class="topbar-title">Fechamento 2026 - Controle Analítico de Caixas</h1>
                     <span id="live-status-badge" class="live-pill"><span class="live-dot"></span>Ao Vivo</span>
                 </div>
-                <div class="topbar-sub">Sincronização simultânea em tempo real • Preenchimento manual de fábrica + arraste estilo Excel</div>
+                <div class="topbar-sub">Sincronização simultânea em tempo real • Preenchimento automático por referência na mesma ordem</div>
             </div>
         </div>
         <div class="toolbar-group">
@@ -975,7 +953,7 @@
         <!-- HISTÓRICO SUTIL DE ORDENS RECENTES -->
         <div class="historico-sutil">
             <span><strong>Ordens recentes:</strong> <span id="historico-ordens-lista" class="historico-lista" style="display:inline-flex;">Nenhuma ordem adicionada ainda</span></span>
-            <span style="font-size:10.5px;">Dica: arraste a alça verde <strong>⠿</strong> na coluna Fábrica para preencher para baixo (mesma ref. na mesma ordem preenche junto).</span>
+            <span style="font-size:10.5px;">Ao selecionar a fábrica, linhas da mesma ordem com mesmo produto, cor e grade preenchem automaticamente.</span>
         </div>
 
         <section class="fab-panel">
@@ -2312,7 +2290,7 @@
                         '<td><input type="text" class="cell-input mono" data-idx="' + i + '" data-campo="dataEmbalagem" value="' + escaparAttr(r.dataEmbalagem) + '"></td>' +
                         '<td><input type="text" class="cell-input mono" data-idx="' + i + '" data-campo="dataSorter" value="' + escaparAttr(r.dataSorter) + '"></td>' +
                         '<td style="text-align:center; padding:0 6px;">' + badgeDiagnostico(diag, fabVal) + '</td>' +
-                        '<td><div class="fab-cell-wrap"><select class="cell-select" data-idx="' + i + '" data-campo="fabrica">' + opcoesFab + '</select><span class="fab-fill-handle" data-fill-idx="' + i + '" title="Arrastar para baixo para preencher">⠿</span></div></td>' +
+                        '<td><div class="fab-cell-wrap"><select class="cell-select" data-idx="' + i + '" data-campo="fabrica">' + opcoesFab + '</select></div></td>' +
                         '<td><select class="cell-select" data-idx="' + i + '" data-campo="acaoStatus">' + opcoesAcao + '</select></td>' +
                         '<td><input type="text" class="cell-input mono" data-idx="' + i + '" data-campo="lote" value="' + escaparAttr(r.lote) + '"></td>' +
                         '<td><input type="text" class="cell-input mono" data-idx="' + i + '" data-campo="box" value="' + escaparAttr(r.box) + '"></td>' +
@@ -2321,62 +2299,6 @@
                 }
                 tbody.innerHTML = html || '<tr><td colspan="16" style="padding:18px; text-align:center; color:var(--text-muted); font-size:12px;">Nenhuma caixa encontrada para os filtros atuais.</td></tr>';
             }
-
-            var fillDragState = null;
-            document.getElementById('tbody-dados').addEventListener('mousedown', function (ev) {
-                var handle = ev.target.closest('.fab-fill-handle[data-fill-idx]');
-                if (!handle) return;
-                ev.preventDefault();
-                var startIdx = Number(handle.getAttribute('data-fill-idx'));
-                var valOrigem = linhas[startIdx] ? normalizarFabNum(linhas[startIdx].fabrica) : '';
-                if (!valOrigem) {
-                    setStatus('Selecione primeiro uma fábrica (1 a 8) na linha ' + (startIdx + 1) + ' antes de arrastar.');
-                    return;
-                }
-                fillDragState = { startIdx: startIdx, val: valOrigem, targetIndices: [startIdx] };
-            });
-
-            window.addEventListener('mousemove', function (ev) {
-                if (!fillDragState) return;
-                var tr = ev.target.closest('tr[data-row-idx]');
-                document.querySelectorAll('#tbody-dados tr.drag-fill-target').forEach(function (el) {
-                    el.classList.remove('drag-fill-target');
-                });
-                if (!tr) return;
-                var curIdx = Number(tr.getAttribute('data-row-idx'));
-                var minI = Math.min(fillDragState.startIdx, curIdx);
-                var maxI = Math.max(fillDragState.startIdx, curIdx);
-                var list = [];
-                for (var i = minI; i <= maxI; i++) {
-                    list.push(i);
-                    var rowEl = document.querySelector('#tbody-dados tr[data-row-idx="' + i + '"]');
-                    if (rowEl) rowEl.classList.add('drag-fill-target');
-                }
-                fillDragState.targetIndices = list;
-            });
-
-            window.addEventListener('mouseup', function () {
-                if (!fillDragState) return;
-                var alteradas = 0;
-                fillDragState.targetIndices.forEach(function (idx) {
-                    if (linhas[idx] && !ehVazia(linhas[idx])) {
-                        if (String(linhas[idx].fabrica || '') !== fillDragState.val) {
-                            linhas[idx].fabrica = fillDragState.val;
-                            alteradas++;
-                        }
-                        alteradas += preencherMesmaRefNaMesmaOrdem(linhas[idx], fillDragState.val);
-                    }
-                });
-                document.querySelectorAll('#tbody-dados tr.drag-fill-target').forEach(function (el) {
-                    el.classList.remove('drag-fill-target');
-                });
-                var valUsed = fillDragState.val;
-                fillDragState = null;
-                sincronizarRastreioFabricas();
-                salvar(false, undefined, true);
-                renderizarTudo();
-                setStatus('Fábrica ' + valUsed + ' aplicada (' + alteradas + ' linha(s) atualizada(s)).');
-            });
 
             function montarAnaliseOrdem(ord) {
                 var pendFabPorFab = {};
