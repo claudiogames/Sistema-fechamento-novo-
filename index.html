@@ -121,7 +121,6 @@
 
         .topbar-title { font-size: 15px; font-weight: 700; margin: 0; letter-spacing: 0.01em; }
 
-        /* Abas Principais */
         .view-tabs {
             background: var(--bg-card);
             border-bottom: 1px solid var(--border-color);
@@ -159,7 +158,7 @@
             border-radius: 999px;
         }
 
-        .container { max-width: 1680px; margin: 0 auto; padding: 10px 14px 24px; }
+        .container { max-width: 1840px; margin: 0 auto; padding: 10px 14px 24px; }
 
         .historico-sutil {
             background: var(--bg-card);
@@ -257,7 +256,6 @@
             font-size: 11px;
         }
 
-        /* KPIs enxutos na Operação */
         .kpi-grid {
             display: grid;
             grid-template-columns: repeat(8, minmax(125px, 1fr));
@@ -289,20 +287,6 @@
         .kpi-val { font-size: 18px; font-weight: 800; font-family: monospace; margin-top: 3px; }
         .kpi-hint { font-size: 10px; color: var(--text-muted); margin-top: 2px; }
 
-        /* Painel / Tabela */
-        .fechar-ordem-bar {
-            background: var(--bg-subtle);
-            border-bottom: 1px solid var(--border-color);
-            padding: 8px 12px;
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            justify-content: space-between;
-            gap: 8px;
-            font-size: 12px;
-        }
-
-        .ordens-fechadas-tags { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
         .ordem-pill {
             background: var(--accent-soft);
             color: var(--accent);
@@ -381,29 +365,66 @@
         .topbar .btn-ghost { background: rgba(255, 255, 255, 0.05); color: #f1f5f9; border-color: rgba(255, 255, 255, 0.22); }
         .topbar .btn-ghost:hover { border-color: #22c55e; color: #ffffff; }
 
-        .table-wrap { width: 100%; overflow-x: auto; max-height: 62vh; }
+        .table-wrap { width: 100%; overflow-x: auto; max-height: 66vh; }
 
-        table.grid-table { width: 100%; border-collapse: collapse; min-width: 1520px; }
+        table.grid-table { width: 100%; border-collapse: collapse; min-width: 1680px; }
         table.grid-table thead th {
             position: sticky; top: 0; z-index: 4; background: var(--bg-th); color: #ffffff;
             font-size: 11px; font-weight: 700; text-transform: uppercase; padding: 8px 6px;
             border-right: 1px solid rgba(255, 255, 255, 0.16); border-bottom: 2px solid #16a34a;
             text-align: center; white-space: nowrap;
         }
-        table.grid-table tbody tr:hover { background: var(--row-hover); }
+        table.grid-table thead th.th-sscc { min-width: 225px; width: 225px; }
+        table.grid-table thead th.th-obs { width: 128px; min-width: 128px; }
+        table.grid-table tbody tr.data-row:hover { background: var(--row-hover); }
         table.grid-table tbody tr.row-ok { background: rgba(22, 163, 74, 0.07); }
         table.grid-table tbody tr.row-sol { background: rgba(37, 99, 235, 0.06); }
         table.grid-table tbody tr.row-fechada { opacity: 0.72; background: rgba(100, 116, 139, 0.09); }
         table.grid-table tbody tr.row-container { box-shadow: inset 3px 0 0 #0284c7; background: rgba(2, 132, 199, 0.06); }
         table.grid-table tbody tr.row-prioridade { box-shadow: inset 3px 0 0 #d97706; background: rgba(217, 119, 6, 0.07); }
         table.grid-table tbody tr.row-container.row-prioridade { box-shadow: inset 4px 0 0 #dc2626; background: rgba(220, 38, 38, 0.08); }
-        table.grid-table tbody td { border-bottom: 1px solid var(--border-color); border-right: 1px solid var(--border-color); padding: 0; height: 36px; position: relative; }
+        table.grid-table tbody td { border-bottom: 1px solid var(--border-color); border-right: 1px solid var(--border-color); padding: 0; height: 34px; position: relative; }
+
+        tr.order-gap-row td {
+            height: 16px !important;
+            background: var(--bg-app) !important;
+            border-left: none !important;
+            border-right: none !important;
+            border-top: 2px solid var(--border-color) !important;
+            border-bottom: 1px solid var(--border-color) !important;
+            padding: 0 10px !important;
+            font-family: monospace;
+            font-size: 10.5px;
+            font-weight: 700;
+            color: var(--text-muted);
+        }
 
         .fab-cell-wrap { display: flex; align-items: center; width: 100%; height: 100%; position: relative; }
         .cell-input, .cell-select { width: 100%; height: 100%; border: none; background: transparent; color: var(--text-main); font-size: 12px; padding: 0 7px; outline: none; }
         .cell-select { font-family: monospace; font-size: 11.5px; font-weight: 700; text-align: center; cursor: pointer; }
         .cell-select option { background: var(--bg-card); color: var(--text-main); }
         .cell-input.mono { font-family: monospace; font-size: 11.5px; text-align: center; }
+        .cell-input.sscc-input { min-width: 225px; width: 225px; font-size: 11px; letter-spacing: 0.02em; }
+        .obs-cell { width: 128px; min-width: 128px; max-width: 128px; overflow: visible; }
+        .cell-input.obs-input {
+            text-align: left;
+            font-size: 11.5px;
+            width: 128px;
+            min-width: 128px;
+            max-width: 128px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            transition: width 0.14s ease, box-shadow 0.14s ease;
+        }
+        .cell-input.obs-input:focus {
+            position: relative;
+            z-index: 6;
+            width: 260px;
+            max-width: 260px;
+            text-overflow: clip;
+            border-radius: 3px;
+        }
         .cell-input:focus, .cell-select:focus { background: var(--bg-card); box-shadow: inset 0 0 0 2px var(--accent); }
 
         .badge { display: inline-block; padding: 2px 7px; border-radius: 4px; font-size: 10.5px; font-weight: 800; white-space: nowrap; }
@@ -426,7 +447,16 @@
         .tag-btn.active-cnt { background: #0284c7; border-color: #0284c7; color: #ffffff; }
         .tag-btn.active-prio { background: #d97706; border-color: #d97706; color: #ffffff; }
 
-        .row-num { text-align: center; font-family: monospace; font-size: 11px; color: var(--text-muted); background: var(--bg-subtle); width: 42px; }
+        .row-num { text-align: center; font-family: monospace; font-size: 11px; color: var(--text-muted); background: var(--bg-subtle); width: 42px; cursor: pointer; }
+        .row-num.has-note::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            right: 0;
+            border-style: solid;
+            border-width: 0 8px 8px 0;
+            border-color: transparent #ef4444 transparent transparent;
+        }
         .row-actions { text-align: center; white-space: nowrap; padding: 0 4px !important; width: 68px; }
 
         .icon-btn {
@@ -437,7 +467,6 @@
         .icon-btn:hover { border-color: var(--accent); }
         .icon-btn.del { color: var(--danger); }
 
-        /* Tela Análise / Sugestões */
         .analise-grid-charts {
             display: grid;
             grid-template-columns: repeat(3, minmax(260px, 1fr));
@@ -467,11 +496,7 @@
             justify-content: space-between;
         }
 
-        .chart-box {
-            position: relative;
-            height: 220px;
-            width: 100%;
-        }
+        .chart-box { position: relative; height: 220px; width: 100%; }
 
         .analise-panel-head {
             background: var(--bg-subtle);
@@ -484,45 +509,19 @@
             gap: 10px;
         }
 
-        .analise-table {
-            width: 100%;
-            border-collapse: collapse;
-            font-size: 12px;
-            min-width: 820px;
-        }
-        .analise-table th, .analise-table td {
-            border-bottom: 1px solid var(--border-color);
-            padding: 9px 12px;
-            text-align: left;
-            vertical-align: middle;
-        }
+        .analise-table { width: 100%; border-collapse: collapse; font-size: 12px; min-width: 820px; }
+        .analise-table th, .analise-table td { border-bottom: 1px solid var(--border-color); padding: 9px 12px; text-align: left; vertical-align: middle; }
         .analise-table thead th {
-            background: var(--bg-th);
-            color: #ffffff;
-            font-size: 11px;
-            font-weight: 700;
-            text-transform: uppercase;
-            border-bottom: 2px solid #16a34a;
-            white-space: nowrap;
+            background: var(--bg-th); color: #ffffff; font-size: 11px; font-weight: 700;
+            text-transform: uppercase; border-bottom: 2px solid #16a34a; white-space: nowrap;
         }
         .analise-table tbody tr:hover { background: var(--row-hover); }
 
         .score-bar-wrap {
-            width: 90px;
-            height: 7px;
-            background: var(--bg-subtle);
-            border: 1px solid var(--border-color);
-            border-radius: 999px;
-            overflow: hidden;
-            display: inline-block;
-            vertical-align: middle;
-            margin-right: 6px;
+            width: 90px; height: 7px; background: var(--bg-subtle); border: 1px solid var(--border-color);
+            border-radius: 999px; overflow: hidden; display: inline-block; vertical-align: middle; margin-right: 6px;
         }
-        .score-bar-fill {
-            height: 100%;
-            background: var(--accent);
-            border-radius: 999px;
-        }
+        .score-bar-fill { height: 100%; background: var(--accent); border-radius: 999px; }
 
         .modal-backdrop {
             display: none; position: fixed; inset: 0; background: rgba(17, 24, 39, 0.65);
@@ -632,7 +631,6 @@
     </nav>
 
     <main class="container">
-        <!-- ABA 1: OPERAÇÃO / GRADE -->
         <div id="view-operacao">
             <div class="historico-sutil">
                 <span><strong>Ordens:</strong> <span id="historico-ordens-lista" class="historico-lista" style="display:inline-flex;">Nenhuma</span></span>
@@ -727,20 +725,6 @@
             </section>
 
             <section id="painel-principal" class="panel">
-                <div class="fechar-ordem-bar">
-                    <div class="toolbar-group">
-                        <strong>Ordem:</strong>
-                        <select id="select-ordem-fechar" class="select-ctrl">
-                            <option value="">Selecione uma ordem...</option>
-                        </select>
-                        <button type="button" id="btn-fechar-ordem" class="btn btn-primary">Fechar Ordem</button>
-                        <button type="button" id="btn-reabrir-ordem" class="btn btn-ghost">Reabrir</button>
-                        <button type="button" id="btn-marcar-container" class="btn btn-ghost">Marcar Container</button>
-                        <button type="button" id="btn-marcar-prioridade" class="btn btn-ghost">Marcar Prioridade</button>
-                    </div>
-                    <div id="lista-ordens-fechadas" class="ordens-fechadas-tags"></div>
-                </div>
-
                 <div class="toolbar">
                     <div class="toolbar-group">
                         <input type="file" id="input-arquivo-xls" accept=".xls,.xlsx,.csv" multiple style="display:none;">
@@ -750,7 +734,7 @@
                     </div>
 
                     <div class="toolbar-group">
-                        <input type="text" id="campo-busca" class="input-ctrl" placeholder="Buscar ordem, caixa, produto, lote...">
+                        <input type="text" id="campo-busca" class="input-ctrl" placeholder="Buscar ordem, caixa, produto, obs...">
                         <select id="filtro-ordem" class="select-ctrl"><option value="TODAS">Todas as ordens</option></select>
                         <select id="filtro-marcador" class="select-ctrl">
                             <option value="TODOS">Marcação: Todas</option>
@@ -785,9 +769,10 @@
                         </select>
                         <select id="filtro-perfil-ordem" class="select-ctrl">
                             <option value="TODAS">Perfil da ordem: Todas</option>
-                            <option value="APENAS_CD">Ordens apenas pendências CD</option>
-                            <option value="APENAS_FAB">Ordens apenas pendências Fábrica</option>
-                            <option value="MISTAS">Ordens mistas (CD + Fábrica)</option>
+                            <option value="APENAS_CD">Ordens com apenas pendências do CD</option>
+                            <option value="APENAS_FAB">Ordens com apenas pendências de fábrica</option>
+                            <option value="MISTAS">Ordens mistas</option>
+                            <option value="SEM_SO_FAB">Remover ordens com apenas pendências de fábrica</option>
                         </select>
                         <select id="filtro-fechamento" class="select-ctrl">
                             <option value="TODAS">Ordens: Todas</option>
@@ -808,8 +793,7 @@
                             <tr>
                                 <th>#</th>
                                 <th>Ordem SIAG</th>
-                                <th>Ordem / Destaque</th>
-                                <th>Caixa</th>
+                                <th class="th-sscc">Caixa</th>
                                 <th>Produto</th>
                                 <th>Cor</th>
                                 <th>Grade</th>
@@ -821,6 +805,7 @@
                                 <th>Ação Status</th>
                                 <th>Lote</th>
                                 <th>Box</th>
+                                <th class="th-obs">Observação</th>
                                 <th>Ações</th>
                             </tr>
                         </thead>
@@ -830,7 +815,6 @@
             </section>
         </div>
 
-        <!-- ABA 2: SUGESTÕES ANALÍTICAS & GRÁFICOS -->
         <div id="view-analise" style="display:none;">
             <section class="analise-grid-charts">
                 <div class="chart-card">
@@ -838,29 +822,21 @@
                         <span>Distribuição de Pendências</span>
                         <span style="font-family:monospace; font-size:10.5px;">Por tipo</span>
                     </div>
-                    <div class="chart-box">
-                        <canvas id="chart-diagnosticos"></canvas>
-                    </div>
+                    <div class="chart-box"><canvas id="chart-diagnosticos"></canvas></div>
                 </div>
-
                 <div class="chart-card">
                     <div class="chart-title">
                         <span>Pendências por Fábrica</span>
                         <span style="font-family:monospace; font-size:10.5px;">Ativas (Fáb. / Rem.)</span>
                     </div>
-                    <div class="chart-box">
-                        <canvas id="chart-fabricas"></canvas>
-                    </div>
+                    <div class="chart-box"><canvas id="chart-fabricas"></canvas></div>
                 </div>
-
                 <div class="chart-card">
                     <div class="chart-title">
                         <span>Perfil das Ordens Abertas</span>
                         <span style="font-family:monospace; font-size:10.5px;">CD vs Fábrica vs Mista</span>
                     </div>
-                    <div class="chart-box">
-                        <canvas id="chart-perfil-ordens"></canvas>
-                    </div>
+                    <div class="chart-box"><canvas id="chart-perfil-ordens"></canvas></div>
                 </div>
             </section>
 
@@ -876,9 +852,10 @@
                         <input type="text" id="analise-busca" class="input-ctrl" placeholder="Buscar ordem...">
                         <select id="analise-filtro-perfil" class="select-ctrl">
                             <option value="TODAS">Perfil: Todas</option>
-                            <option value="APENAS_CD">Apenas pendências CD</option>
-                            <option value="APENAS_FAB">Apenas pendências Fábrica</option>
-                            <option value="MISTAS">Mistas (CD + Fábrica)</option>
+                            <option value="APENAS_CD">Ordens com apenas pendências do CD</option>
+                            <option value="APENAS_FAB">Ordens com apenas pendências de fábrica</option>
+                            <option value="MISTAS">Ordens mistas</option>
+                            <option value="SEM_SO_FAB">Remover ordens com apenas pendências de fábrica</option>
                         </select>
                         <label style="cursor:pointer; font-size:12px; display:inline-flex; align-items:center; gap:5px;">
                             <input type="checkbox" id="analise-incluir-fechadas">
@@ -908,7 +885,7 @@
         </div>
     </main>
 
-    <!-- MODAL BASE DE DADOS CLEAN -->
+    <!-- MODAL BASE DE DADOS -->
     <div id="modal-base-dados" class="modal-backdrop">
         <div class="modal-box">
             <div class="modal-head">
@@ -926,17 +903,13 @@
                     <div class="db-ref-item"><strong>7002</strong> → Crato</div>
                     <div class="db-ref-item"><strong>7101</strong> → Fortaleza</div>
                 </div>
-
                 <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:12px;">
                     <input type="file" id="input-arquivo-base-db" accept=".xls,.xlsx,.csv" multiple style="display:none;">
                     <button type="button" id="btn-enviar-planilha-base" class="btn btn-primary">Enviar Planilha</button>
                     <button type="button" id="btn-aplicar-base-linhas-atuais" class="btn btn-outline-green">Aplicar Base</button>
                     <button type="button" id="btn-limpar-base-dados" class="btn btn-danger">Limpar Base</button>
                 </div>
-
-                <div id="db-resumo-detalhado" style="font-size:12px; font-family:monospace; color:var(--text-muted);">
-                    0 caixas
-                </div>
+                <div id="db-resumo-detalhado" style="font-size:12px; font-family:monospace; color:var(--text-muted);">0 caixas</div>
             </div>
         </div>
     </div>
@@ -987,54 +960,28 @@
             </div>
             <div class="modal-body">
                 <div class="rel-grid">
-                    <button type="button" class="rel-opcao" data-relatorio="GERAL">
-                        <strong>Relatório Geral</strong>
-                        <span>Todas as linhas</span>
-                    </button>
-                    <button type="button" class="rel-opcao" data-relatorio="PEND_FAB">
-                        <strong>Pendências de Fábricas</strong>
-                        <span>Fábricas 1 a 8</span>
-                    </button>
-                    <button type="button" class="rel-opcao" data-relatorio="REMARCACAO">
-                        <strong>Remarcações</strong>
-                        <span>Lote 8 ou 9</span>
-                    </button>
-                    <button type="button" class="rel-opcao" data-relatorio="RETRABALHADA">
-                        <strong>Retrabalhadas</strong>
-                        <span>Situação retrabalhada</span>
-                    </button>
-                    <button type="button" class="rel-opcao" data-relatorio="POR_ORDENS" style="grid-column: 1 / -1;">
-                        <strong>Relatório por Ordens</strong>
-                        <span>Uma aba por ordem</span>
-                    </button>
+                    <button type="button" class="rel-opcao" data-relatorio="GERAL"><strong>Relatório Geral</strong><span>Todas as linhas</span></button>
+                    <button type="button" class="rel-opcao" data-relatorio="PEND_FAB"><strong>Pendências de Fábricas</strong><span>Fábricas 1 a 8</span></button>
+                    <button type="button" class="rel-opcao" data-relatorio="REMARCACAO"><strong>Remarcações</strong><span>Lote 8 ou 9</span></button>
+                    <button type="button" class="rel-opcao" data-relatorio="RETRABALHADA"><strong>Retrabalhadas</strong><span>Situação retrabalhada</span></button>
+                    <button type="button" class="rel-opcao" data-relatorio="POR_ORDENS" style="grid-column: 1 / -1;"><strong>Relatório por Ordens</strong><span>Uma aba por ordem</span></button>
                 </div>
-
                 <div class="rel-extra-box">
                     <div class="toolbar-group">
                         <label for="rel-select-fabrica" style="font-size:11.5px; font-weight:700;">Fábrica:</label>
                         <select id="rel-select-fabrica" class="select-ctrl">
                             <option value="TODAS">Todas (1 a 8)</option>
-                            <option value="1">Fábrica 1</option>
-                            <option value="2">Fábrica 2</option>
-                            <option value="3">Fábrica 3</option>
-                            <option value="4">Fábrica 4</option>
-                            <option value="5">Fábrica 5</option>
-                            <option value="6">Fábrica 6</option>
-                            <option value="7">Fábrica 7</option>
-                            <option value="8">Fábrica 8</option>
+                            <option value="1">Fábrica 1</option><option value="2">Fábrica 2</option><option value="3">Fábrica 3</option>
+                            <option value="4">Fábrica 4</option><option value="5">Fábrica 5</option><option value="6">Fábrica 6</option>
+                            <option value="7">Fábrica 7</option><option value="8">Fábrica 8</option>
                         </select>
                     </div>
-
                     <div class="toolbar-group">
                         <label for="rel-select-ordem" style="font-size:11.5px; font-weight:700;">Ordem:</label>
-                        <select id="rel-select-ordem" class="select-ctrl">
-                            <option value="TODAS">Todas</option>
-                        </select>
+                        <select id="rel-select-ordem" class="select-ctrl"><option value="TODAS">Todas</option></select>
                     </div>
-
                     <label style="cursor:pointer; font-size:11.5px; display:inline-flex; align-items:center; gap:5px;">
-                        <input type="checkbox" id="rel-apenas-filtrados">
-                        Filtros ativos
+                        <input type="checkbox" id="rel-apenas-filtrados"> Filtros ativos
                     </label>
                 </div>
             </div>
@@ -1071,7 +1018,7 @@
             var SUPABASE_ANON_KEY = 'sb_publishable_uZL-3Z0_a-X-ZjMhwRXC9w_RP8c754J';
             var CLIENT_ID = 'cli_' + Math.random().toString(36).slice(2, 10);
 
-            var STORAGE_KEY = 'fechamento_2026_v21_clean';
+            var STORAGE_KEY = 'fechamento_2026_v24_clean';
             var MAPA_FABRICA_REFERENCIA = {
                 '7501': '1', '7579': '2', '7581': '5', '7506': '6',
                 '7507': '7', '7508': '8', '7002': '1', '7101': '1'
@@ -1090,6 +1037,7 @@
             var rtSocket = null;
             var acompFiltroModo = 'TODOS';
             var abaAtiva = 'operacao';
+            var colunaObsSuportada = true;
 
             var chartDiagInst = null;
             var chartFabInst = null;
@@ -1157,35 +1105,25 @@
             }
 
             function recalcularResumoBase() {
-                var porFab = {};
-                var total = 0;
+                var porFab = {}, total = 0;
                 Object.keys(baseCaixasFabrica).forEach(function (cx) {
                     var f = normalizarFabNum(baseCaixasFabrica[cx]);
                     if (f) { total++; porFab[f] = (porFab[f] || 0) + 1; }
                 });
-                baseRefResumo = {
-                    total: total,
-                    porFab: porFab,
-                    atualizadoEm: total > 0 ? (baseRefResumo.atualizadoEm || agoraCurto()) : ''
-                };
+                baseRefResumo = { total: total, porFab: porFab, atualizadoEm: total > 0 ? (baseRefResumo.atualizadoEm || agoraCurto()) : '' };
             }
 
             function atualizarBadgesBase() {
                 var total = Object.keys(baseCaixasFabrica).length;
                 var badge = document.getElementById('db-status-badge');
                 if (badge) badge.textContent = 'Base: ' + total;
-
                 var sutil = document.getElementById('resumo-base-sutil');
                 if (sutil) sutil.textContent = 'Base: ' + total + ' caixas';
-
                 var detalhado = document.getElementById('db-resumo-detalhado');
                 if (detalhado) {
-                    if (total === 0) {
-                        detalhado.textContent = '0 caixas';
-                    } else {
-                        var porFabArr = Object.keys(baseRefResumo.porFab || {}).sort().map(function (f) {
-                            return 'Fáb. ' + f + ': ' + baseRefResumo.porFab[f];
-                        });
+                    if (total === 0) detalhado.textContent = '0 caixas';
+                    else {
+                        var porFabArr = Object.keys(baseRefResumo.porFab || {}).sort().map(function (f) { return 'Fáb. ' + f + ': ' + baseRefResumo.porFab[f]; });
                         detalhado.innerHTML = '<strong>Total:</strong> ' + total +
                             (baseRefResumo.atualizadoEm ? ' • ' + escaparAttr(baseRefResumo.atualizadoEm) : '') +
                             (porFabArr.length ? '<br>' + escaparAttr(porFabArr.join(' | ')) : '');
@@ -1197,21 +1135,17 @@
                 var data = new Uint8Array(arrayBuffer);
                 var wb = XLSX.read(data, { type: 'array', cellDates: true });
                 var mapaExtraido = {}, encontrados = 0;
-
                 for (var sIdx = 0; sIdx < wb.SheetNames.length; sIdx++) {
                     var ws = wb.Sheets[wb.SheetNames[sIdx]];
                     var rows = XLSX.utils.sheet_to_json(ws, { defval: '', raw: false });
                     for (var i = 0; i < rows.length; i++) {
-                        var rawRow = rows[i];
-                        var keys = Object.keys(rawRow);
+                        var rawRow = rows[i], keys = Object.keys(rawRow);
                         if (!keys.length) continue;
-                        var primeiraColVal = formatarCelulaExcel(rawRow[keys[0]]);
-                        var fabMapped = mapearCodigoReferenciaParaFabrica(primeiraColVal);
+                        var fabMapped = mapearCodigoReferenciaParaFabrica(formatarCelulaExcel(rawRow[keys[0]]));
                         var map = {};
                         keys.forEach(function (k) { map[normalizarChaveColuna(k)] = formatarCelulaExcel(rawRow[k]); });
                         if (!fabMapped) fabMapped = normalizarFabNum(map['fabrica'] || map['codfabrica'] || map['referencia'] || '');
-                        var cxRaw = map['caixa'] || map['sscc'] || map['codigocaixa'] || '';
-                        var cxNorm = normalizarCaixa(cxRaw);
+                        var cxNorm = normalizarCaixa(map['caixa'] || map['sscc'] || map['codigocaixa'] || '');
                         if (cxNorm && fabMapped) { mapaExtraido[cxNorm] = fabMapped; encontrados++; }
                     }
                 }
@@ -1253,11 +1187,11 @@
             }
 
             function linhaVazia() {
-                return { ordem: '', caixa: '', produto: '', cor: '', grade: '', situacao: '', dataEmbalagem: '', dataSorter: '', fabrica: '', acaoStatus: 'Pendente', lote: '', box: '', _dupTag: '' };
+                return { ordem: '', caixa: '', produto: '', cor: '', grade: '', situacao: '', dataEmbalagem: '', dataSorter: '', fabrica: '', acaoStatus: 'Pendente', lote: '', box: '', observacao: '', _dupTag: '' };
             }
 
             function ehVazia(r) {
-                return !(r.ordem || r.caixa || r.produto || r.cor || r.grade || r.situacao || r.dataEmbalagem || r.dataSorter || r.fabrica || r.lote || r.box);
+                return !(r.ordem || r.caixa || r.produto || r.cor || r.grade || r.situacao || r.dataEmbalagem || r.dataSorter || r.fabrica || r.lote || r.box || r.observacao);
             }
 
             function ehRemarcacao(lote) {
@@ -1316,7 +1250,6 @@
                 return { container: Boolean(ordensMarcadas[o].container), prioridade: Boolean(ordensMarcadas[o].prioridade) };
             }
 
-            /* === RESUMO ANALÍTICO POR ORDEM === */
             function calcularResumoOrdens() {
                 var mapa = {};
                 for (var i = 0; i < linhas.length; i++) {
@@ -1324,9 +1257,7 @@
                     if (ehVazia(r)) continue;
                     var ord = String(r.ordem || '').trim();
                     if (!ord) continue;
-                    if (!mapa[ord]) {
-                        mapa[ord] = { ordem: ord, cd: 0, fab: 0, rem: 0, ret: 0, total: 0, ativas: 0, ok: 0 };
-                    }
+                    if (!mapa[ord]) mapa[ord] = { ordem: ord, cd: 0, fab: 0, rem: 0, ret: 0, total: 0, ativas: 0, ok: 0 };
                     var diag = diagnosticarLinha(r);
                     var st = normalizarAcaoStatus(r.acaoStatus);
                     mapa[ord].total++;
@@ -1353,10 +1284,8 @@
                     else if (item.cd > 0 && fabGrupo > 0) item.perfil = 'MISTAS';
                     else item.perfil = 'OUTRAS';
 
-                    // Pontuação de facilidade (0 a 100)
                     var score = 100;
-                    if (item.perfil === 'APENAS_CD') score -= 0;
-                    else if (item.perfil === 'MISTAS') score -= 28;
+                    if (item.perfil === 'MISTAS') score -= 28;
                     else if (item.perfil === 'APENAS_FAB') score -= 45;
                     score -= Math.min(45, Math.max(0, item.ativas - 1) * 7);
                     if (item.container) score += 15;
@@ -1399,7 +1328,6 @@
                 var cOrig = normalizarCodigo(linhaOrigem.cor);
                 var gOrig = normalizarCodigo(linhaOrigem.grade);
                 if (!ordOrig || !pOrig || !cOrig || !gOrig) return 0;
-
                 var count = 0;
                 for (var i = 0; i < linhas.length; i++) {
                     var r = linhas[i];
@@ -1477,7 +1405,7 @@
             }
 
             function linhaParaSupabase(r) {
-                return {
+                var obj = {
                     chave_unica: chaveUnicaLinha(r),
                     ordem: String(r.ordem || '').trim(),
                     caixa: String(r.caixa || '').trim(),
@@ -1493,6 +1421,8 @@
                     box: String(r.box || '').trim(),
                     atualizado_em: new Date().toISOString()
                 };
+                if (colunaObsSuportada) obj.observacao_analise = String(r.observacao || '').trim();
+                return obj;
             }
 
             function supabaseParaLinha(row) {
@@ -1502,7 +1432,8 @@
                     ordem: row.ordem || '', caixa: row.caixa || '', produto: row.produto || '', cor: row.cor || '',
                     grade: row.grade || '', situacao: row.situacao || '', dataEmbalagem: row.data_embalagem || '',
                     dataSorter: row.data_sorter || '', fabrica: row.fabrica || '', acaoStatus: normalizarAcaoStatus(row.acao_status),
-                    lote: row.lote || '', box: row.box || '', _dupTag: mDup ? mDup[1] : ''
+                    lote: row.lote || '', box: row.box || '', observacao: row.observacao_analise || '',
+                    _dupTag: mDup ? mDup[1] : ''
                 };
             }
 
@@ -1539,6 +1470,13 @@
                         var resCaixas = await fetch(SUPABASE_URL + '/rest/v1/fechamento_caixas?on_conflict=chave_unica', {
                             method: 'POST', headers: sbHeaders({ 'Prefer': 'resolution=merge-duplicates,return=minimal' }), body: JSON.stringify(payload)
                         });
+                        if (!resCaixas.ok && colunaObsSuportada) {
+                            colunaObsSuportada = false;
+                            payload.forEach(function (p) { delete p.observacao_analise; });
+                            resCaixas = await fetch(SUPABASE_URL + '/rest/v1/fechamento_caixas?on_conflict=chave_unica', {
+                                method: 'POST', headers: sbHeaders({ 'Prefer': 'resolution=merge-duplicates,return=minimal' }), body: JSON.stringify(payload)
+                            });
+                        }
                         if (!resCaixas.ok) throw new Error('HTTP ' + resCaixas.status);
                     }
 
@@ -1592,7 +1530,13 @@
                     }
 
                     if (Array.isArray(rowsCaixas) && rowsCaixas.length > 0) {
-                        linhas = rowsCaixas.map(supabaseParaLinha);
+                        var obsLocalPorChave = {};
+                        linhas.forEach(function (r) { if (r.observacao) obsLocalPorChave[chaveUnicaLinha(r)] = r.observacao; });
+                        linhas = rowsCaixas.map(function (row) {
+                            var item = supabaseParaLinha(row);
+                            if (!item.observacao && obsLocalPorChave[chaveUnicaLinha(item)]) item.observacao = obsLocalPorChave[chaveUnicaLinha(item)];
+                            return item;
+                        });
                     } else if (!silencioso && linhas.filter(function (r) { return !ehVazia(r); }).length > 0) {
                         sincronizarComSupabase();
                     }
@@ -1658,7 +1602,7 @@
 
             function carregarLocal() {
                 try {
-                    var raw = localStorage.getItem(STORAGE_KEY);
+                    var raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('fechamento_2026_v23_clean') || localStorage.getItem('fechamento_2026_v22_clean');
                     if (raw) {
                         var obj = JSON.parse(raw);
                         if (obj.tema) aplicarTema(obj.tema);
@@ -1675,7 +1619,8 @@
                                     cor: String(item.cor || ''), grade: String(item.grade || ''), situacao: String(item.situacao || ''),
                                     dataEmbalagem: String(item.dataEmbalagem || ''), dataSorter: String(item.dataSorter || ''),
                                     fabrica: normalizarFabNum(item.fabrica), acaoStatus: normalizarAcaoStatus(item.acaoStatus),
-                                    lote: String(item.lote || ''), box: String(item.box || ''), _dupTag: String(item._dupTag || '')
+                                    lote: String(item.lote || ''), box: String(item.box || ''), observacao: String(item.observacao || ''),
+                                    _dupTag: String(item._dupTag || '')
                                 };
                             });
                             aplicarBaseNasLinhas(linhas, false);
@@ -1714,36 +1659,20 @@
 
             function atualizarSeletoresOrdens() {
                 var filtroSel = document.getElementById('filtro-ordem');
-                var fecharSel = document.getElementById('select-ordem-fechar');
                 var relOrdemSel = document.getElementById('rel-select-ordem');
-                var filtroAtual = filtroSel.value, fecharAtual = fecharSel.value, relOrdemAtual = relOrdemSel ? relOrdemSel.value : 'TODAS';
+                var filtroAtual = filtroSel.value, relOrdemAtual = relOrdemSel ? relOrdemSel.value : 'TODAS';
                 var lista = listarTodasOrdens();
 
                 var htmlFiltro = '<option value="TODAS">Todas as ordens</option>';
-                var htmlFechar = '<option value="">Selecione uma ordem...</option>';
                 var htmlRelOrdem = '<option value="TODAS">Todas</option>';
-
                 for (var j = 0; j < lista.length; j++) {
                     var o = lista[j], m = getMarcacaoOrdem(o);
                     var tags = (ordensFechadas[o] ? ' [FECHADA]' : '') + (m.container ? ' [CNT]' : '') + (m.prioridade ? ' [PRIO]' : '');
                     htmlFiltro += '<option value="' + escaparAttr(o) + '"' + (filtroAtual === o ? ' selected' : '') + '>Ordem ' + escaparAttr(o) + tags + '</option>';
-                    htmlFechar += '<option value="' + escaparAttr(o) + '"' + (fecharAtual === o ? ' selected' : '') + '>Ordem ' + escaparAttr(o) + tags + '</option>';
                     htmlRelOrdem += '<option value="' + escaparAttr(o) + '"' + (relOrdemAtual === o ? ' selected' : '') + '>Ordem ' + escaparAttr(o) + tags + '</option>';
                 }
                 filtroSel.innerHTML = htmlFiltro;
-                fecharSel.innerHTML = htmlFechar;
                 if (relOrdemSel) relOrdemSel.innerHTML = htmlRelOrdem;
-            }
-
-            function renderizarOrdensFechadas() {
-                var keys = Object.keys(ordensFechadas).filter(function (k) { return Boolean(ordensFechadas[k]); });
-                var contEl = document.getElementById('lista-ordens-fechadas');
-                if (!contEl) return;
-                if (keys.length === 0) { contEl.innerHTML = '<span style="color:var(--text-muted); font-size:11px;">Nenhuma fechada</span>'; return; }
-                contEl.innerHTML = keys.map(function (ord) {
-                    return '<span class="ordem-pill">OC ' + escaparAttr(ord) + ' (' + escaparAttr(ordensFechadas[ord]) + ')' +
-                        '<button type="button" data-reabrir-ord="' + escaparAttr(ord) + '">×</button></span>';
-                }).join('');
             }
 
             function formatarCelulaExcel(val) {
@@ -1789,7 +1718,8 @@
                         dataSorter: map['datasorter'] || map['dtsorter'] || '',
                         fabrica: normalizarFabNum(map['fabrica'] || ''),
                         acaoStatus: normalizarAcaoStatus(map['acaostatus'] || 'Pendente'),
-                        lote: map['lote'] || map['codigo3'] || '', box: map['box'] || map['codigo1'] || '', _dupTag: ''
+                        lote: map['lote'] || map['codigo3'] || '', box: map['box'] || map['codigo1'] || '',
+                        observacao: map['observacao'] || map['observacaoanalise'] || '', _dupTag: ''
                     };
                     if (!reg.fabrica) { var fabDaBase = buscarFabricaNaBase(reg); if (fabDaBase) reg.fabrica = fabDaBase; }
                     if (!ehVazia(reg)) regs.push(reg);
@@ -1938,7 +1868,8 @@
                         situacao: situacao, dataEmbalagem: datas[0] || '', dataSorter: datas[1] || '',
                         fabrica: '', acaoStatus: 'Pendente',
                         lote: numsFinais.length >= 2 ? numsFinais[0] : '',
-                        box: numsFinais.length >= 2 ? numsFinais[1] : (numsFinais[0] || ''), _dupTag: ''
+                        box: numsFinais.length >= 2 ? numsFinais[1] : (numsFinais[0] || ''),
+                        observacao: '', _dupTag: ''
                     };
                     var fabBase = buscarFabricaNaBase(reg);
                     if (fabBase) reg.fabrica = fabBase;
@@ -1995,7 +1926,6 @@
                 document.getElementById('kpi-ok').textContent = qtdOk;
                 document.getElementById('kpi-ordens-fechadas').textContent = qtdFechadas;
 
-                // Badge da aba Sugestões Analíticas (ordens abertas)
                 var resumo = calcularResumoOrdens();
                 var abertasCount = Object.keys(resumo).filter(function (o) { return !resumo[o].fechada; }).length;
                 var bSug = document.getElementById('badge-sugestoes');
@@ -2039,11 +1969,16 @@
 
                 if (filtroPerfil !== 'TODAS') {
                     var infoOrd = (resumoOrdensCache && ordStr) ? resumoOrdensCache[ordStr] : null;
-                    if (!infoOrd || infoOrd.perfil !== filtroPerfil) return false;
+                    if (!infoOrd) return false;
+                    if (filtroPerfil === 'SEM_SO_FAB') {
+                        if (infoOrd.perfil === 'APENAS_FAB') return false;
+                    } else if (infoOrd.perfil !== filtroPerfil) {
+                        return false;
+                    }
                 }
 
                 if (busca) {
-                    var txt = (r.ordem + ' ' + r.caixa + ' ' + r.produto + ' ' + r.cor + ' ' + r.grade + ' ' + r.situacao + ' ' + r.lote + ' ' + r.box).toLowerCase();
+                    var txt = (r.ordem + ' ' + r.caixa + ' ' + r.produto + ' ' + r.cor + ' ' + r.grade + ' ' + r.situacao + ' ' + r.lote + ' ' + r.box + ' ' + (r.observacao || '')).toLowerCase();
                     if (txt.indexOf(busca) === -1) return false;
                 }
                 return true;
@@ -2052,12 +1987,21 @@
             function renderizarTabela() {
                 var tbody = document.getElementById('tbody-dados'), html = '';
                 var resumoOrdens = calcularResumoOrdens();
+                var ordemAnterior = null;
+
                 for (var i = 0; i < linhas.length; i++) {
                     var r = linhas[i], vazia = ehVazia(r);
                     if (!vazia && !passaFiltrosAtuais(r, resumoOrdens)) continue;
                     var diag = diagnosticarLinha(r), fabVal = String(r.fabrica || ''), acaoAtual = normalizarAcaoStatus(r.acaoStatus);
                     var ordStr = String(r.ordem || '').trim(), ordemEstaFechada = Boolean(ordStr && ordensFechadas[ordStr]);
                     var marc = getMarcacaoOrdem(ordStr);
+
+                    if (!vazia && ordemAnterior !== null && ordemAnterior !== ordStr) {
+                        var infoOrd = resumoOrdens[ordStr];
+                        var resumoGap = infoOrd ? (' • ' + infoOrd.ativas + ' pend. (' + infoOrd.perfil.replace('_', ' ') + ')') : '';
+                        html += '<tr class="order-gap-row"><td colspan="16">ORDEM ' + escaparAttr(ordStr || 'SEM ORDEM') + escaparAttr(resumoGap) + '</td></tr>';
+                    }
+                    ordemAnterior = ordStr;
 
                     var opcoesFab = '<option value=""' + (fabVal === '' ? ' selected' : '') + '>--</option>';
                     for (var f = 1; f <= 8; f++) opcoesFab += '<option value="' + f + '"' + (fabVal === String(f) ? ' selected' : '') + '>Fáb. ' + f + '</option>';
@@ -2066,23 +2010,19 @@
                         '<option value="Solicitada"' + (acaoAtual === 'Solicitada' ? ' selected' : '') + '>Solicitada</option>' +
                         '<option value="OK"' + (acaoAtual === 'OK' ? ' selected' : '') + '>OK</option>';
 
-                    var badgeOrdem = !ordStr ? '<span class="badge b-outros">-</span>' : (ordemEstaFechada ? '<span class="badge b-fech">FECHADA</span>' : '<span class="badge b-aberta">ABERTA</span>');
-                    var destaqueBtns = ordStr
-                        ? ' <button type="button" class="tag-btn' + (marc.container ? ' active-cnt' : '') + '" data-toggle-cnt="' + escaparAttr(ordStr) + '">CNT</button>' +
-                          ' <button type="button" class="tag-btn' + (marc.prioridade ? ' active-prio' : '') + '" data-toggle-prio="' + escaparAttr(ordStr) + '">PRIO</button>'
-                        : '';
-
                     var clsRow = [
+                        'data-row',
                         ordemEstaFechada ? 'row-fechada' : (acaoAtual === 'OK' ? 'row-ok' : (acaoAtual === 'Solicitada' ? 'row-sol' : '')),
                         marc.container ? 'row-container' : '',
                         marc.prioridade ? 'row-prioridade' : ''
                     ].filter(Boolean).join(' ');
 
+                    var temObs = Boolean(String(r.observacao || '').trim());
+
                     html += '<tr class="' + clsRow + '" data-row-idx="' + i + '">' +
-                        '<td class="row-num">' + (i + 1) + '</td>' +
+                        '<td class="row-num' + (temObs ? ' has-note' : '') + '" title="' + escaparAttr(r.observacao || '') + '">' + (i + 1) + '</td>' +
                         '<td><input type="text" class="cell-input mono" data-idx="' + i + '" data-campo="ordem" value="' + escaparAttr(r.ordem) + '"></td>' +
-                        '<td style="text-align:center; padding:0 5px; white-space:nowrap;">' + badgeOrdem + destaqueBtns + '</td>' +
-                        '<td><input type="text" class="cell-input mono" data-idx="' + i + '" data-campo="caixa" value="' + escaparAttr(r.caixa) + '"></td>' +
+                        '<td><input type="text" class="cell-input mono sscc-input" data-idx="' + i + '" data-campo="caixa" value="' + escaparAttr(r.caixa) + '"></td>' +
                         '<td><input type="text" class="cell-input mono" data-idx="' + i + '" data-campo="produto" value="' + escaparAttr(r.produto) + '"></td>' +
                         '<td><input type="text" class="cell-input mono" data-idx="' + i + '" data-campo="cor" value="' + escaparAttr(r.cor) + '"></td>' +
                         '<td><input type="text" class="cell-input mono" data-idx="' + i + '" data-campo="grade" value="' + escaparAttr(r.grade) + '"></td>' +
@@ -2094,37 +2034,29 @@
                         '<td><select class="cell-select" data-idx="' + i + '" data-campo="acaoStatus">' + opcoesAcao + '</select></td>' +
                         '<td><input type="text" class="cell-input mono" data-idx="' + i + '" data-campo="lote" value="' + escaparAttr(r.lote) + '"></td>' +
                         '<td><input type="text" class="cell-input mono" data-idx="' + i + '" data-campo="box" value="' + escaparAttr(r.box) + '"></td>' +
+                        '<td class="obs-cell"><input type="text" class="cell-input obs-input" data-idx="' + i + '" data-campo="observacao" value="' + escaparAttr(r.observacao || '') + '" title="' + escaparAttr(r.observacao || '') + '"></td>' +
                         '<td class="row-actions"><button type="button" class="icon-btn" data-dup="' + i + '">+</button> <button type="button" class="icon-btn del" data-del="' + i + '">x</button></td>' +
                         '</tr>';
                 }
                 tbody.innerHTML = html || '<tr><td colspan="16" style="padding:18px; text-align:center; color:var(--text-muted); font-size:12px;">Sem registros</td></tr>';
             }
 
-            /* === TELA 2: SUGESTÕES ANALÍTICAS & GRÁFICOS === */
-            function getThemeTextColor() {
-                return document.body.classList.contains('theme-dark') ? '#cbd5e1' : '#334155';
-            }
-            function getThemeGridColor() {
-                return document.body.classList.contains('theme-dark') ? 'rgba(255,255,255,0.08)' : 'rgba(15,23,42,0.08)';
-            }
+            function getThemeTextColor() { return document.body.classList.contains('theme-dark') ? '#cbd5e1' : '#334155'; }
+            function getThemeGridColor() { return document.body.classList.contains('theme-dark') ? 'rgba(255,255,255,0.08)' : 'rgba(15,23,42,0.08)'; }
 
             function renderizarGraficosAnalise() {
                 if (typeof Chart === 'undefined') return;
-                var txtColor = getThemeTextColor();
-                var gridColor = getThemeGridColor();
-
+                var txtColor = getThemeTextColor(), gridColor = getThemeGridColor();
                 var validas = linhas.filter(function (r) { return !ehVazia(r); });
                 var qCd = 0, qFab = 0, qRem = 0, qRet = 0;
                 var fabCounts = [0, 0, 0, 0, 0, 0, 0, 0];
 
                 for (var i = 0; i < validas.length; i++) {
-                    var r = validas[i];
-                    var diag = diagnosticarLinha(r);
+                    var r = validas[i], diag = diagnosticarLinha(r);
                     if (diag === 'PEND_CD') qCd++;
                     else if (diag === 'PEND_FAB') qFab++;
                     else if (diag === 'REMARCACAO') qRem++;
                     else if (diag === 'RETRABALHADA') qRet++;
-
                     if (ehPendenciaFabricaAtiva(r)) {
                         var f = Number(r.fabrica);
                         if (f >= 1 && f <= 8) fabCounts[f - 1]++;
@@ -2141,7 +2073,6 @@
                     else if (it.perfil === 'MISTAS') pMista++;
                 });
 
-                // 1. Rosca: Diagnósticos
                 var ctxDiag = document.getElementById('chart-diagnosticos');
                 if (ctxDiag) {
                     if (chartDiagInst) chartDiagInst.destroy();
@@ -2149,43 +2080,20 @@
                         type: 'doughnut',
                         data: {
                             labels: ['Pend. CD', 'Pend. Fábrica', 'Remarcação', 'Retrabalhada'],
-                            datasets: [{
-                                data: [qCd, qFab, qRem, qRet],
-                                backgroundColor: ['#6d28d9', '#dc2626', '#0f766e', '#d97706'],
-                                borderWidth: 1,
-                                borderColor: document.body.classList.contains('theme-dark') ? '#181d26' : '#ffffff'
-                            }]
+                            datasets: [{ data: [qCd, qFab, qRem, qRet], backgroundColor: ['#6d28d9', '#dc2626', '#0f766e', '#d97706'], borderWidth: 1 }]
                         },
-                        options: {
-                            responsive: true,
-                            maintainAspectRatio: false,
-                            cutout: '58%',
-                            plugins: {
-                                legend: { position: 'bottom', labels: { color: txtColor, boxWidth: 12, font: { size: 11 } } }
-                            }
-                        }
+                        options: { responsive: true, maintainAspectRatio: false, cutout: '58%', plugins: { legend: { position: 'bottom', labels: { color: txtColor, boxWidth: 12, font: { size: 11 } } } } }
                     });
                 }
 
-                // 2. Barras: Fábricas
                 var ctxFab = document.getElementById('chart-fabricas');
                 if (ctxFab) {
                     if (chartFabInst) chartFabInst.destroy();
                     chartFabInst = new Chart(ctxFab, {
                         type: 'bar',
-                        data: {
-                            labels: ['F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7', 'F8'],
-                            datasets: [{
-                                label: 'Caixas',
-                                data: fabCounts,
-                                backgroundColor: '#dc2626',
-                                borderRadius: 4
-                            }]
-                        },
+                        data: { labels: ['F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7', 'F8'], datasets: [{ label: 'Caixas', data: fabCounts, backgroundColor: '#dc2626', borderRadius: 4 }] },
                         options: {
-                            responsive: true,
-                            maintainAspectRatio: false,
-                            plugins: { legend: { display: false } },
+                            responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } },
                             scales: {
                                 x: { ticks: { color: txtColor, font: { size: 11 } }, grid: { display: false } },
                                 y: { beginAtZero: true, ticks: { color: txtColor, precision: 0, font: { size: 11 } }, grid: { color: gridColor } }
@@ -2194,26 +2102,14 @@
                     });
                 }
 
-                // 3. Barras Horizontais: Perfil das Ordens Abertas
                 var ctxPerf = document.getElementById('chart-perfil-ordens');
                 if (ctxPerf) {
                     if (chartPerfilInst) chartPerfilInst.destroy();
                     chartPerfilInst = new Chart(ctxPerf, {
                         type: 'bar',
-                        data: {
-                            labels: ['Apenas CD', 'Mistas', 'Apenas Fábrica'],
-                            datasets: [{
-                                label: 'Ordens',
-                                data: [pCd, pMista, pFab],
-                                backgroundColor: ['#16a34a', '#d97706', '#dc2626'],
-                                borderRadius: 4
-                            }]
-                        },
+                        data: { labels: ['Apenas CD', 'Mistas', 'Apenas Fábrica'], datasets: [{ label: 'Ordens', data: [pCd, pMista, pFab], backgroundColor: ['#16a34a', '#d97706', '#dc2626'], borderRadius: 4 }] },
                         options: {
-                            indexAxis: 'y',
-                            responsive: true,
-                            maintainAspectRatio: false,
-                            plugins: { legend: { display: false } },
+                            indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } },
                             scales: {
                                 x: { beginAtZero: true, ticks: { color: txtColor, precision: 0, font: { size: 11 } }, grid: { color: gridColor } },
                                 y: { ticks: { color: txtColor, font: { size: 11, weight: 'bold' } }, grid: { display: false } }
@@ -2231,20 +2127,17 @@
                 var incluirFechadas = document.getElementById('analise-incluir-fechadas').checked;
 
                 var resumo = calcularResumoOrdens();
-                var lista = Object.keys(resumo).map(function (k) { return resumo[k]; });
-
-                lista = lista.filter(function (it) {
+                var lista = Object.keys(resumo).map(function (k) { return resumo[k]; }).filter(function (it) {
                     if (!incluirFechadas && it.fechada) return false;
-                    if (filtroPerfil !== 'TODAS' && it.perfil !== filtroPerfil) return false;
+                    if (filtroPerfil === 'SEM_SO_FAB') {
+                        if (it.perfil === 'APENAS_FAB') return false;
+                    } else if (filtroPerfil !== 'TODAS' && it.perfil !== filtroPerfil) {
+                        return false;
+                    }
                     if (busca && it.ordem.toLowerCase().indexOf(busca) === -1) return false;
                     return true;
                 });
 
-                // Ordenação inteligente:
-                // 1) Container primeiro
-                // 2) Prioridade manual
-                // 3) Perfil: APENAS_CD -> MISTAS -> APENAS_FAB -> OUTRAS
-                // 4) Menor quantidade de pendências ativas
                 var pesoPerfil = { 'APENAS_CD': 1, 'MISTAS': 2, 'APENAS_FAB': 3, 'OUTRAS': 4 };
                 lista.sort(function (a, b) {
                     if (a.fechada !== b.fechada) return a.fechada ? 1 : -1;
@@ -2258,8 +2151,7 @@
 
                 var html = '';
                 for (var i = 0; i < lista.length; i++) {
-                    var it = lista[i];
-                    var badges = [];
+                    var it = lista[i], badges = [];
                     if (it.container) badges.push('<span class="badge b-cnt">CONTAINER</span>');
                     if (it.prioridade) badges.push('<span class="badge b-prio">PRIO</span>');
                     if (it.perfil === 'APENAS_CD') badges.push('<span class="badge b-rapida">FECHAMENTO RÁPIDO</span>');
@@ -2272,8 +2164,6 @@
                     if (it.fab > 0) partes.push(it.fab + ' fáb.');
                     if (it.rem > 0) partes.push(it.rem + ' rem.');
                     if (it.ret > 0) partes.push(it.ret + ' retrab.');
-                    var detalhe = partes.length ? partes.join(' • ') : 'Sem pendências';
-
                     var corBarra = it.score >= 75 ? '#16a34a' : (it.score >= 45 ? '#d97706' : '#dc2626');
 
                     html += '<tr>' +
@@ -2281,35 +2171,25 @@
                         '<td><strong style="font-family:monospace;">' + escaparAttr(it.ordem) + '</strong></td>' +
                         '<td>' + badges.join(' ') + '</td>' +
                         '<td>' + statusBadge + '</td>' +
-                        '<td style="font-family:monospace; font-size:11.5px;">' + escaparAttr(detalhe) + '</td>' +
+                        '<td style="font-family:monospace; font-size:11.5px;">' + escaparAttr(partes.join(' • ') || 'Sem pendências') + '</td>' +
                         '<td style="font-family:monospace; font-weight:700;">' + it.ativas + (it.ok > 0 ? ' <span style="color:var(--text-muted); font-weight:400;">(' + it.ok + ' ok)</span>' : '') + '</td>' +
-                        '<td style="white-space:nowrap;">' +
-                            '<div class="score-bar-wrap"><div class="score-bar-fill" style="width:' + it.score + '%; background:' + corBarra + ';"></div></div>' +
-                            '<span style="font-family:monospace; font-size:11px; font-weight:700;">' + it.score + '%</span>' +
-                        '</td>' +
+                        '<td style="white-space:nowrap;"><div class="score-bar-wrap"><div class="score-bar-fill" style="width:' + it.score + '%; background:' + corBarra + ';"></div></div><span style="font-family:monospace; font-size:11px; font-weight:700;">' + it.score + '%</span></td>' +
                         '<td style="white-space:nowrap;">' +
                             '<button type="button" class="icon-btn" data-analise-ver="' + escaparAttr(it.ordem) + '">Ver na Grade</button> ' +
                             (it.fechada
                                 ? '<button type="button" class="icon-btn" data-analise-reabrir="' + escaparAttr(it.ordem) + '">Reabrir</button>'
                                 : '<button type="button" class="btn btn-primary" style="padding:3px 8px; font-size:11px;" data-analise-fechar="' + escaparAttr(it.ordem) + '">Fechar Ordem</button>') +
-                        '</td>' +
-                        '</tr>';
+                        '</td></tr>';
                 }
-
                 tbody.innerHTML = html || '<tr><td colspan="8" style="padding:18px; text-align:center; color:var(--text-muted);">Nenhuma ordem encontrada</td></tr>';
             }
 
             function trocarAba(tab) {
                 abaAtiva = tab;
-                document.querySelectorAll('.view-tab-btn').forEach(function (b) {
-                    b.classList.toggle('active', b.getAttribute('data-tab') === tab);
-                });
+                document.querySelectorAll('.view-tab-btn').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-tab') === tab); });
                 document.getElementById('view-operacao').style.display = (tab === 'operacao') ? 'block' : 'none';
                 document.getElementById('view-analise').style.display = (tab === 'analise') ? 'block' : 'none';
-                if (tab === 'analise') {
-                    renderizarTabelaAnalise();
-                    renderizarGraficosAnalise();
-                }
+                if (tab === 'analise') { renderizarTabelaAnalise(); renderizarGraficosAnalise(); }
             }
 
             function montarAnaliseOrdem(ord) {
@@ -2318,17 +2198,13 @@
                     var r = linhas[i];
                     if (ehVazia(r) || String(r.ordem || '').trim() !== ord) continue;
                     var diag = diagnosticarLinha(r);
-                    if (diag === 'PEND_FAB') {
-                        var f = normalizarFabNum(r.fabrica) || 'Sem Fáb.';
-                        pendFabPorFab[f] = (pendFabPorFab[f] || 0) + 1;
-                    } else if (diag === 'PEND_CD') pendCd++;
+                    if (diag === 'PEND_FAB') { var f = normalizarFabNum(r.fabrica) || 'Sem Fáb.'; pendFabPorFab[f] = (pendFabPorFab[f] || 0) + 1; }
+                    else if (diag === 'PEND_CD') pendCd++;
                     else if (diag === 'REMARCACAO') remarcacao++;
                     else if (diag === 'RETRABALHADA') retrabalhada++;
                 }
                 var partes = [];
-                Object.keys(pendFabPorFab).sort().forEach(function (fk) {
-                    partes.push(pendFabPorFab[fk] + ' ' + (fk === 'Sem Fáb.' ? 'sem fáb.' : 'Fáb. ' + fk));
-                });
+                Object.keys(pendFabPorFab).sort().forEach(function (fk) { partes.push(pendFabPorFab[fk] + ' ' + (fk === 'Sem Fáb.' ? 'sem fáb.' : 'Fáb. ' + fk)); });
                 if (pendCd > 0) partes.push(pendCd + ' CD');
                 if (remarcacao > 0) partes.push(remarcacao + ' rem.');
                 if (retrabalhada > 0) partes.push(retrabalhada + ' retrab.');
@@ -2357,6 +2233,9 @@
                         '<td style="white-space:nowrap;">' +
                             '<button type="button" class="tag-btn' + (marc.container ? ' active-cnt' : '') + '" data-acomp-cnt="' + escaparAttr(ord) + '">CNT</button> ' +
                             '<button type="button" class="tag-btn' + (marc.prioridade ? ' active-prio' : '') + '" data-acomp-prio="' + escaparAttr(ord) + '">PRIO</button> ' +
+                            (fechada
+                                ? '<button type="button" class="icon-btn" data-acomp-reabrir="' + escaparAttr(ord) + '">Reabrir</button> '
+                                : '<button type="button" class="icon-btn" data-acomp-fechar="' + escaparAttr(ord) + '">Fechar</button> ') +
                             '<button type="button" class="icon-btn" data-acomp-filtrar="' + escaparAttr(ord) + '">Grade</button>' +
                         '</td></tr>';
                 }
@@ -2394,13 +2273,12 @@
                     'Fabrica': r.fabrica ? 'Fabrica ' + normalizarFabNum(r.fabrica) : 'Sem Fabrica',
                     'Acao Status': normalizarAcaoStatus(r.acaoStatus),
                     'Lote': String(r.lote || '').trim(),
-                    'Box': String(r.box || '').trim()
+                    'Box': String(r.box || '').trim(),
+                    'Observacao / Analise': String(r.observacao || '').trim()
                 };
             }
 
-            function limparNomeAba(nome) {
-                return String(nome || 'Aba').replace(/[\\/?*\[\]:]/g, '_').slice(0, 31) || 'Aba';
-            }
+            function limparNomeAba(nome) { return String(nome || 'Aba').replace(/[\\/?*\[\]:]/g, '_').slice(0, 31) || 'Aba'; }
 
             function criarAbaFormatada(wb, rows, nomeAba) {
                 var ws = XLSX.utils.json_to_sheet(rows);
@@ -2409,7 +2287,7 @@
                     ws['!cols'] = headers.map(function (h) {
                         var maxLen = String(h).length;
                         rows.forEach(function (row) { maxLen = Math.max(maxLen, String(row[h] || '').length); });
-                        return { wch: Math.min(Math.max(maxLen + 4, 11), 36) };
+                        return { wch: Math.min(Math.max(maxLen + 4, 11), 42) };
                     });
                     ws['!autofilter'] = { ref: ws['!ref'] };
                     ws['!views'] = [{ state: 'frozen', ySplit: 1 }];
@@ -2424,20 +2302,14 @@
                 var base = linhas.filter(function (r) { return !ehVazia(r) && (!apenasFiltrados || passaFiltrosAtuais(r, resumoCache)); });
                 var wb = XLSX.utils.book_new(), nomeArquivo = 'relatorio-fechamento-2026.xlsx';
 
-                if (tipo === 'GERAL') {
-                    criarAbaFormatada(wb, base.map(formatarLinhaExcel), 'Relatorio Geral');
-                    nomeArquivo = 'relatorio-geral-2026.xlsx';
-                } else if (tipo === 'PEND_FAB') {
+                if (tipo === 'GERAL') { criarAbaFormatada(wb, base.map(formatarLinhaExcel), 'Relatorio Geral'); nomeArquivo = 'relatorio-geral-2026.xlsx'; }
+                else if (tipo === 'PEND_FAB') {
                     var fRows = base.filter(function (r) { return ehPendenciaFabricaAtiva(r) && (fabSel === 'TODAS' || String(r.fabrica) === fabSel); }).map(formatarLinhaExcel);
                     criarAbaFormatada(wb, fRows, fabSel !== 'TODAS' ? 'Fabrica ' + fabSel : 'Pendencias Fabricas');
                     nomeArquivo = fabSel !== 'TODAS' ? 'pendencias-fabrica-' + fabSel + '.xlsx' : 'pendencias-fabricas.xlsx';
-                } else if (tipo === 'REMARCACAO') {
-                    criarAbaFormatada(wb, base.filter(function (r) { return diagnosticarLinha(r) === 'REMARCACAO'; }).map(formatarLinhaExcel), 'Remarcacoes');
-                    nomeArquivo = 'remarcacoes-2026.xlsx';
-                } else if (tipo === 'RETRABALHADA') {
-                    criarAbaFormatada(wb, base.filter(function (r) { return diagnosticarLinha(r) === 'RETRABALHADA'; }).map(formatarLinhaExcel), 'Retrabalhadas');
-                    nomeArquivo = 'retrabalhadas-2026.xlsx';
-                } else if (tipo === 'POR_ORDENS') {
+                } else if (tipo === 'REMARCACAO') { criarAbaFormatada(wb, base.filter(function (r) { return diagnosticarLinha(r) === 'REMARCACAO'; }).map(formatarLinhaExcel), 'Remarcacoes'); nomeArquivo = 'remarcacoes-2026.xlsx'; }
+                else if (tipo === 'RETRABALHADA') { criarAbaFormatada(wb, base.filter(function (r) { return diagnosticarLinha(r) === 'RETRABALHADA'; }).map(formatarLinhaExcel), 'Retrabalhadas'); nomeArquivo = 'retrabalhadas-2026.xlsx'; }
+                else if (tipo === 'POR_ORDENS') {
                     var porOrdem = {};
                     base.forEach(function (r) {
                         var o = String(r.ordem || '').trim() || 'SEM_ORDEM';
@@ -2445,9 +2317,7 @@
                         if (!porOrdem[o]) porOrdem[o] = [];
                         porOrdem[o].push(r);
                     });
-                    Object.keys(porOrdem).sort().forEach(function (o) {
-                        criarAbaFormatada(wb, porOrdem[o].map(formatarLinhaExcel), 'OC_' + o);
-                    });
+                    Object.keys(porOrdem).sort().forEach(function (o) { criarAbaFormatada(wb, porOrdem[o].map(formatarLinhaExcel), 'OC_' + o); });
                     nomeArquivo = 'relatorio-por-ordens.xlsx';
                 }
                 XLSX.writeFile(wb, nomeArquivo);
@@ -2460,64 +2330,35 @@
                 renderizarListaRastreio();
                 renderizarHistoricoSutil();
                 atualizarSeletoresOrdens();
-                renderizarOrdensFechadas();
                 renderizarFabricasPendentes();
                 atualizarKPIs();
                 renderizarTabela();
-                if (abaAtiva === 'analise') {
-                    renderizarTabelaAnalise();
-                    renderizarGraficosAnalise();
-                }
+                if (abaAtiva === 'analise') { renderizarTabelaAnalise(); renderizarGraficosAnalise(); }
             }
 
-            // Listeners das abas
-            document.querySelectorAll('.view-tab-btn').forEach(function (btn) {
-                btn.addEventListener('click', function () {
-                    trocarAba(this.getAttribute('data-tab'));
-                });
-            });
+            document.querySelectorAll('.view-tab-btn').forEach(function (btn) { btn.addEventListener('click', function () { trocarAba(this.getAttribute('data-tab')); }); });
 
-            // Listeners da aba Análise
             document.getElementById('analise-busca').addEventListener('input', renderizarTabelaAnalise);
             document.getElementById('analise-filtro-perfil').addEventListener('change', renderizarTabelaAnalise);
             document.getElementById('analise-incluir-fechadas').addEventListener('change', renderizarTabelaAnalise);
             document.getElementById('tbody-analise').addEventListener('click', function (ev) {
                 var btnVer = ev.target.closest('button[data-analise-ver]');
-                if (btnVer) {
-                    var ord = btnVer.getAttribute('data-analise-ver');
-                    document.getElementById('filtro-ordem').value = ord;
-                    trocarAba('operacao');
-                    renderizarTabela();
-                    return;
-                }
+                if (btnVer) { document.getElementById('filtro-ordem').value = btnVer.getAttribute('data-analise-ver'); trocarAba('operacao'); renderizarTabela(); return; }
                 var btnFech = ev.target.closest('button[data-analise-fechar]');
-                if (btnFech) {
-                    ordensFechadas[btnFech.getAttribute('data-analise-fechar')] = agoraCurto();
-                    salvar(false, undefined, true);
-                    renderizarTudo();
-                    return;
-                }
+                if (btnFech) { ordensFechadas[btnFech.getAttribute('data-analise-fechar')] = agoraCurto(); salvar(false, undefined, true); renderizarTudo(); return; }
                 var btnReab = ev.target.closest('button[data-analise-reabrir]');
-                if (btnReab) {
-                    delete ordensFechadas[btnReab.getAttribute('data-analise-reabrir')];
-                    salvar(false, undefined, true);
-                    renderizarTudo();
-                }
+                if (btnReab) { delete ordensFechadas[btnReab.getAttribute('data-analise-reabrir')]; salvar(false, undefined, true); renderizarTudo(); }
             });
 
-            var modalBaseEl = document.getElementById('modal-base-dados');
-            var inputBaseDb = document.getElementById('input-arquivo-base-db');
+            var modalBaseEl = document.getElementById('modal-base-dados'), inputBaseDb = document.getElementById('input-arquivo-base-db');
             document.getElementById('btn-abrir-base-dados').addEventListener('click', function () { atualizarBadgesBase(); modalBaseEl.classList.add('open'); });
             document.getElementById('btn-fechar-base-dados').addEventListener('click', function () { modalBaseEl.classList.remove('open'); });
             document.getElementById('btn-enviar-planilha-base').addEventListener('click', function () { inputBaseDb.value = ''; inputBaseDb.click(); });
             inputBaseDb.addEventListener('change', function (ev) { if (ev.target.files && ev.target.files.length > 0) importarPlanilhasBase(ev.target.files); });
-            document.getElementById('btn-aplicar-base-linhas-atuais').addEventListener('click', function () {
-                aplicarBaseNasLinhas(linhas, false); sincronizarRastreioFabricas(); salvar(false, undefined, true); renderizarTudo();
-            });
+            document.getElementById('btn-aplicar-base-linhas-atuais').addEventListener('click', function () { aplicarBaseNasLinhas(linhas, false); sincronizarRastreioFabricas(); salvar(false, undefined, true); renderizarTudo(); });
             document.getElementById('btn-limpar-base-dados').addEventListener('click', function () {
                 if (!confirm('Limpar base de dados?')) return;
-                baseCaixasFabrica = {}; baseRefResumo = { total: 0, porFab: {}, atualizadoEm: '' };
-                salvar(false, undefined, true); renderizarTudo();
+                baseCaixasFabrica = {}; baseRefResumo = { total: 0, porFab: {}, atualizadoEm: '' }; salvar(false, undefined, true); renderizarTudo();
             });
 
             document.getElementById('historico-ordens-lista').addEventListener('click', function (ev) {
@@ -2543,20 +2384,12 @@
                 if (btnCnt) { alternarMarcacaoOrdem(btnCnt.getAttribute('data-acomp-cnt'), 'container'); return; }
                 var btnPrio = ev.target.closest('button[data-acomp-prio]');
                 if (btnPrio) { alternarMarcacaoOrdem(btnPrio.getAttribute('data-acomp-prio'), 'prioridade'); return; }
+                var btnFech = ev.target.closest('button[data-acomp-fechar]');
+                if (btnFech) { ordensFechadas[btnFech.getAttribute('data-acomp-fechar')] = agoraCurto(); salvar(false, undefined, true); renderizarTudo(); renderizarAcompanhamentoOrdens(); return; }
+                var btnReab = ev.target.closest('button[data-acomp-reabrir]');
+                if (btnReab) { delete ordensFechadas[btnReab.getAttribute('data-acomp-reabrir')]; salvar(false, undefined, true); renderizarTudo(); renderizarAcompanhamentoOrdens(); return; }
                 var btnFil = ev.target.closest('button[data-acomp-filtrar]');
-                if (btnFil) {
-                    document.getElementById('filtro-ordem').value = btnFil.getAttribute('data-acomp-filtrar');
-                    modalAcompEl.classList.remove('open'); trocarAba('operacao'); renderizarTudo();
-                }
-            });
-
-            document.getElementById('btn-marcar-container').addEventListener('click', function () {
-                var ord = document.getElementById('select-ordem-fechar').value || document.getElementById('filtro-ordem').value;
-                if (!ord || ord === 'TODAS') return; alternarMarcacaoOrdem(ord, 'container');
-            });
-            document.getElementById('btn-marcar-prioridade').addEventListener('click', function () {
-                var ord = document.getElementById('select-ordem-fechar').value || document.getElementById('filtro-ordem').value;
-                if (!ord || ord === 'TODAS') return; alternarMarcacaoOrdem(ord, 'prioridade');
+                if (btnFil) { document.getElementById('filtro-ordem').value = btnFil.getAttribute('data-acomp-filtrar'); modalAcompEl.classList.remove('open'); trocarAba('operacao'); renderizarTudo(); }
             });
 
             document.querySelectorAll('.kpi-card[data-kpi-filtro]').forEach(function (card) {
@@ -2602,34 +2435,14 @@
                 btn.addEventListener('click', function () { gerarRelatorioExcel(this.getAttribute('data-relatorio')); });
             });
 
-            document.getElementById('btn-fechar-ordem').addEventListener('click', function () {
-                var ord = document.getElementById('select-ordem-fechar').value || document.getElementById('filtro-ordem').value;
-                if (!ord || ord === 'TODAS') return;
-                ordensFechadas[ord] = agoraCurto(); salvar(false, undefined, true); renderizarTudo();
-            });
-            document.getElementById('btn-reabrir-ordem').addEventListener('click', function () {
-                var ord = document.getElementById('select-ordem-fechar').value || document.getElementById('filtro-ordem').value;
-                if (ord && ordensFechadas[ord]) { delete ordensFechadas[ord]; salvar(false, undefined, true); renderizarTudo(); }
-            });
-            document.getElementById('lista-ordens-fechadas').addEventListener('click', function (ev) {
-                var btn = ev.target.closest('button[data-reabrir-ord]');
-                if (btn && ordensFechadas[btn.getAttribute('data-reabrir-ord')]) {
-                    delete ordensFechadas[btn.getAttribute('data-reabrir-ord')]; salvar(false, undefined, true); renderizarTudo();
-                }
-            });
-
-            document.getElementById('btn-toggle-rastreio').addEventListener('click', function () {
-                renderizarListaRastreio(); document.getElementById('painel-rastreio').classList.toggle('open');
-            });
+            document.getElementById('btn-toggle-rastreio').addEventListener('click', function () { renderizarListaRastreio(); document.getElementById('painel-rastreio').classList.toggle('open'); });
             document.getElementById('grid-fabricas').addEventListener('click', function (ev) {
                 var card = ev.target.closest('button[data-fab-card]');
                 if (!card) return;
                 var f = card.getAttribute('data-fab-card'), sel = document.getElementById('filtro-fabrica');
                 sel.value = (sel.value === f) ? 'TODAS' : f; renderizarTudo();
             });
-            document.getElementById('btn-limpar-filtro-fab').addEventListener('click', function () {
-                document.getElementById('filtro-fabrica').value = 'TODAS'; renderizarTudo();
-            });
+            document.getElementById('btn-limpar-filtro-fab').addEventListener('click', function () { document.getElementById('filtro-fabrica').value = 'TODAS'; renderizarTudo(); });
 
             var tbodyEl = document.getElementById('tbody-dados');
             tbodyEl.addEventListener('input', function (ev) {
@@ -2639,6 +2452,7 @@
                 if (linhas[idx] && campo) {
                     var chaveAntiga = !ehVazia(linhas[idx]) ? chaveUnicaLinha(linhas[idx]) : '';
                     linhas[idx][campo] = target.value;
+                    if (campo === 'observacao') target.title = target.value;
                     if (campo === 'ordem' && String(target.value || '').trim()) registrarOrdensNoHistorico([String(target.value || '').trim()]);
                     if (campo === 'caixa' && !normalizarFabNum(linhas[idx].fabrica)) {
                         var fabBase = buscarFabricaNaBase(linhas[idx]);
@@ -2666,10 +2480,15 @@
             });
 
             tbodyEl.addEventListener('click', function (ev) {
-                var btnCnt = ev.target.closest('button[data-toggle-cnt]');
-                if (btnCnt) { alternarMarcacaoOrdem(btnCnt.getAttribute('data-toggle-cnt'), 'container'); return; }
-                var btnPrio = ev.target.closest('button[data-toggle-prio]');
-                if (btnPrio) { alternarMarcacaoOrdem(btnPrio.getAttribute('data-toggle-prio'), 'prioridade'); return; }
+                var numCell = ev.target.closest('td.row-num');
+                if (numCell) {
+                    var tr = numCell.closest('tr[data-row-idx]');
+                    if (tr) {
+                        var inpObs = tr.querySelector('input[data-campo="observacao"]');
+                        if (inpObs) { inpObs.focus(); inpObs.select(); }
+                    }
+                    return;
+                }
                 var btnDup = ev.target.closest('button[data-dup]');
                 if (btnDup) {
                     var iDup = Number(btnDup.getAttribute('data-dup'));
@@ -2691,10 +2510,7 @@
             inputArquivo.addEventListener('change', function (ev) { if (ev.target.files && ev.target.files.length > 0) importarVariosArquivos(ev.target.files); });
 
             var modalEl = document.getElementById('modal-colar'), txtColarEl = document.getElementById('txt-colar');
-            function atualizarPrevia() {
-                var qtd = parsearTextoColado(txtColarEl.value).length;
-                document.getElementById('txt-previa').textContent = qtd + (qtd === 1 ? ' registro' : ' registros');
-            }
+            function atualizarPrevia() { document.getElementById('txt-previa').textContent = parsearTextoColado(txtColarEl.value).length + ' registro(s)'; }
             document.getElementById('btn-abrir-modal').addEventListener('click', function () { txtColarEl.value = ''; atualizarPrevia(); modalEl.classList.add('open'); });
             document.getElementById('btn-fechar-modal').addEventListener('click', function () { modalEl.classList.remove('open'); });
             document.getElementById('btn-cancelar-modal').addEventListener('click', function () { modalEl.classList.remove('open'); });
@@ -2714,7 +2530,7 @@
                 salvar(false, { limparTudo: true }, true); renderizarTudo();
             });
             document.getElementById('btn-exportar').addEventListener('click', function () {
-                var cab = ['Ordem SIAG', 'Status Ordem', 'Container', 'Prioridade', 'Caixa (SSCC)', 'Produto', 'Cor', 'Grade', 'Situacao', 'Data Embalagem', 'Data Sorter', 'Diagnostico', 'Fabrica', 'Acao Status', 'Lote', 'Box'];
+                var cab = ['Ordem SIAG', 'Status Ordem', 'Container', 'Prioridade', 'Caixa (SSCC)', 'Produto', 'Cor', 'Grade', 'Situacao', 'Data Embalagem', 'Data Sorter', 'Diagnostico', 'Fabrica', 'Acao Status', 'Lote', 'Box', 'Observacao / Analise'];
                 var out = [cab.join(';')];
                 linhas.forEach(function (r) {
                     if (ehVazia(r)) return;
@@ -2735,9 +2551,7 @@
 
             carregarLocal();
             renderizarTudo();
-            carregarDoSupabase(false).then(function () {
-                iniciarRealtimeSupabase();
-            });
+            carregarDoSupabase(false).then(function () { iniciarRealtimeSupabase(); });
         })();
     </script>
 </body>
