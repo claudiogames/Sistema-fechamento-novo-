@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Fechamento 2026 - Controle Analítico de Caixas</title>
     <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
     <style>
         :root {
             --bg-app: #e6eaef;
@@ -67,18 +68,9 @@
             user-select: none;
         }
 
-        input, textarea, select {
-            user-select: auto;
-        }
+        input, textarea, select { user-select: auto; }
 
-        .ico {
-            width: 15px;
-            height: 15px;
-            flex-shrink: 0;
-            display: inline-block;
-            vertical-align: middle;
-        }
-
+        .ico { width: 15px; height: 15px; flex-shrink: 0; display: inline-block; vertical-align: middle; }
         .ico-green { color: #22c55e; }
         .ico-accent { color: var(--accent); }
 
@@ -94,11 +86,7 @@
             border-bottom: 2px solid #16a34a;
         }
 
-        .topbar-brand {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
+        .topbar-brand { display: flex; align-items: center; gap: 10px; }
 
         .live-pill {
             display: inline-flex;
@@ -114,25 +102,9 @@
             text-transform: uppercase;
             letter-spacing: 0.04em;
         }
-
-        .live-dot {
-            width: 7px;
-            height: 7px;
-            border-radius: 50%;
-            background: #22c55e;
-            box-shadow: 0 0 8px #22c55e;
-        }
-
-        .live-pill.offline {
-            background: rgba(239, 68, 68, 0.16);
-            border-color: rgba(239, 68, 68, 0.45);
-            color: #fca5a5;
-        }
-
-        .live-pill.offline .live-dot {
-            background: #ef4444;
-            box-shadow: none;
-        }
+        .live-dot { width: 7px; height: 7px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 8px #22c55e; }
+        .live-pill.offline { background: rgba(239, 68, 68, 0.16); border-color: rgba(239, 68, 68, 0.45); color: #fca5a5; }
+        .live-pill.offline .live-dot { background: #ef4444; box-shadow: none; }
 
         .db-pill {
             display: inline-flex;
@@ -147,18 +119,47 @@
             border-radius: 999px;
         }
 
-        .topbar-title {
-            font-size: 15px;
-            font-weight: 700;
-            margin: 0;
-            letter-spacing: 0.01em;
+        .topbar-title { font-size: 15px; font-weight: 700; margin: 0; letter-spacing: 0.01em; }
+
+        /* Abas Principais */
+        .view-tabs {
+            background: var(--bg-card);
+            border-bottom: 1px solid var(--border-color);
+            padding: 0 16px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            max-width: 100%;
         }
 
-        .container {
-            max-width: 1680px;
-            margin: 0 auto;
-            padding: 10px 14px 18px;
+        .view-tab-btn {
+            background: transparent;
+            border: none;
+            border-bottom: 3px solid transparent;
+            color: var(--text-muted);
+            font-size: 13px;
+            font-weight: 700;
+            padding: 11px 16px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            transition: color 0.14s ease, border-color 0.14s ease;
         }
+        .view-tab-btn:hover { color: var(--text-main); }
+        .view-tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+        .tab-badge {
+            background: var(--accent-soft);
+            color: var(--accent);
+            border: 1px solid rgba(22, 163, 74, 0.35);
+            font-size: 10.5px;
+            font-family: monospace;
+            padding: 1px 6px;
+            border-radius: 999px;
+        }
+
+        .container { max-width: 1680px; margin: 0 auto; padding: 10px 14px 24px; }
 
         .historico-sutil {
             background: var(--bg-card);
@@ -175,13 +176,7 @@
             color: var(--text-muted);
         }
 
-        .historico-lista {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            gap: 6px;
-        }
-
+        .historico-lista { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
         .hist-chip {
             background: var(--bg-subtle);
             border: 1px solid var(--border-color);
@@ -196,7 +191,6 @@
             gap: 5px;
             transition: border-color 0.12s ease;
         }
-
         .hist-chip:hover { border-color: var(--accent); }
         .hist-chip.is-container { border-color: #0284c7; background: rgba(2, 132, 199, 0.1); }
         .hist-chip.is-prioridade { border-color: #d97706; background: rgba(217, 119, 6, 0.12); }
@@ -222,19 +216,8 @@
             letter-spacing: 0.03em;
         }
 
-        .fab-title-wrap {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-        }
-
-        .fab-grid {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-            margin-top: 9px;
-        }
-
+        .fab-title-wrap { display: inline-flex; align-items: center; gap: 6px; }
+        .fab-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 9px; }
         .fab-grid:empty { display: none; }
 
         .fab-card {
@@ -249,69 +232,18 @@
             color: var(--text-main);
             transition: all 0.14s ease;
         }
-
-        body.theme-dark .fab-card {
-            background: #25171b;
-            border-color: #7f1d1d;
-            border-left-color: #ef4444;
-        }
-
+        body.theme-dark .fab-card { background: #25171b; border-color: #7f1d1d; border-left-color: #ef4444; }
         .fab-card:hover { border-color: var(--accent); transform: translateY(-1px); }
         .fab-card.selecionada { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
-
-        .fab-top {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            font-size: 11px;
-            font-weight: 800;
-            gap: 8px;
-        }
-
-        .fab-dot {
-            width: 8px;
-            height: 8px;
-            border-radius: 50%;
-            background: #dc2626;
-            display: inline-block;
-        }
-
-        .fab-num {
-            font-size: 19px;
-            font-weight: 800;
-            font-family: monospace;
-            margin-top: 3px;
-            color: #dc2626;
-        }
-
+        .fab-top { display: flex; align-items: center; justify-content: space-between; font-size: 11px; font-weight: 800; gap: 8px; }
+        .fab-dot { width: 8px; height: 8px; border-radius: 50%; background: #dc2626; display: inline-block; }
+        .fab-num { font-size: 19px; font-weight: 800; font-family: monospace; margin-top: 3px; color: #dc2626; }
         body.theme-dark .fab-num { color: #fca5a5; }
+        .fab-sub { font-size: 10.5px; color: var(--text-muted); margin-top: 2px; font-family: monospace; }
 
-        .fab-sub {
-            font-size: 10.5px;
-            color: var(--text-muted);
-            margin-top: 2px;
-            font-family: monospace;
-        }
-
-        .rastreio-box {
-            display: none;
-            margin-top: 9px;
-            padding-top: 9px;
-            border-top: 1px solid var(--border-color);
-            font-size: 11px;
-        }
-
+        .rastreio-box { display: none; margin-top: 9px; padding-top: 9px; border-top: 1px solid var(--border-color); font-size: 11px; }
         .rastreio-box.open { display: block; }
-
-        .rastreio-lista {
-            display: flex;
-            flex-direction: column;
-            gap: 5px;
-            max-height: 180px;
-            overflow-y: auto;
-            margin-top: 6px;
-        }
-
+        .rastreio-lista { display: flex; flex-direction: column; gap: 5px; max-height: 180px; overflow-y: auto; margin-top: 6px; }
         .rastreio-item {
             background: var(--bg-subtle);
             border: 1px solid var(--border-color);
@@ -325,20 +257,15 @@
             font-size: 11px;
         }
 
+        /* KPIs enxutos na Operação */
         .kpi-grid {
             display: grid;
             grid-template-columns: repeat(8, minmax(125px, 1fr));
             gap: 8px;
             margin-bottom: 10px;
         }
-
-        @media (max-width: 1340px) {
-            .kpi-grid { grid-template-columns: repeat(4, minmax(130px, 1fr)); }
-        }
-
-        @media (max-width: 620px) {
-            .kpi-grid { grid-template-columns: repeat(2, minmax(130px, 1fr)); }
-        }
+        @media (max-width: 1340px) { .kpi-grid { grid-template-columns: repeat(4, minmax(130px, 1fr)); } }
+        @media (max-width: 620px) { .kpi-grid { grid-template-columns: repeat(2, minmax(130px, 1fr)); } }
 
         .kpi-card {
             background: var(--bg-card);
@@ -348,7 +275,6 @@
             cursor: pointer;
             transition: border-color 0.14s ease, transform 0.12s ease;
         }
-
         .kpi-card:hover { border-color: var(--accent); transform: translateY(-1px); }
         .kpi-card.cd { border-left: 4px solid #6d28d9; }
         .kpi-card.fab { border-left: 4px solid #dc2626; }
@@ -358,34 +284,12 @@
         .kpi-card.sol { border-left: 4px solid #2563eb; }
         .kpi-card.fech { border-left: 4px solid #15803d; }
 
-        .kpi-head {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 4px;
-        }
+        .kpi-head { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+        .kpi-label { font-size: 10px; font-weight: 700; text-transform: uppercase; color: var(--text-muted); letter-spacing: 0.02em; }
+        .kpi-val { font-size: 18px; font-weight: 800; font-family: monospace; margin-top: 3px; }
+        .kpi-hint { font-size: 10px; color: var(--text-muted); margin-top: 2px; }
 
-        .kpi-label {
-            font-size: 10px;
-            font-weight: 700;
-            text-transform: uppercase;
-            color: var(--text-muted);
-            letter-spacing: 0.02em;
-        }
-
-        .kpi-val {
-            font-size: 18px;
-            font-weight: 800;
-            font-family: monospace;
-            margin-top: 3px;
-        }
-
-        .kpi-hint {
-            font-size: 10px;
-            color: var(--text-muted);
-            margin-top: 2px;
-        }
-
+        /* Painel / Tabela */
         .fechar-ordem-bar {
             background: var(--bg-subtle);
             border-bottom: 1px solid var(--border-color);
@@ -398,13 +302,7 @@
             font-size: 12px;
         }
 
-        .ordens-fechadas-tags {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 5px;
-            align-items: center;
-        }
-
+        .ordens-fechadas-tags { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
         .ordem-pill {
             background: var(--accent-soft);
             color: var(--accent);
@@ -418,17 +316,7 @@
             align-items: center;
             gap: 5px;
         }
-
-        .ordem-pill button {
-            border: none;
-            background: transparent;
-            color: var(--danger);
-            font-weight: 800;
-            cursor: pointer;
-            padding: 0;
-            font-size: 12px;
-            line-height: 1;
-        }
+        .ordem-pill button { border: none; background: transparent; color: var(--danger); font-weight: 800; cursor: pointer; padding: 0; font-size: 12px; line-height: 1; }
 
         .panel {
             position: relative;
@@ -438,41 +326,18 @@
             overflow: hidden;
             transition: border-color 0.14s ease, box-shadow 0.14s ease;
         }
-
-        .panel.drag-over {
-            border-color: var(--accent);
-            box-shadow: inset 0 0 0 2px var(--accent);
-        }
+        .panel.drag-over { border-color: var(--accent); box-shadow: inset 0 0 0 2px var(--accent); }
 
         .drop-overlay {
-            display: none;
-            position: fixed;
-            inset: 0;
-            background: rgba(17, 24, 39, 0.72);
-            z-index: 1200;
-            align-items: center;
-            justify-content: center;
-            padding: 16px;
-            pointer-events: none;
+            display: none; position: fixed; inset: 0; background: rgba(17, 24, 39, 0.72);
+            z-index: 1200; align-items: center; justify-content: center; padding: 16px; pointer-events: none;
         }
-
         .drop-overlay.open { display: flex; }
-
         .drop-box {
-            background: var(--bg-card);
-            border: 2px dashed var(--accent);
-            border-radius: 10px;
-            padding: 28px 36px;
-            text-align: center;
-            max-width: 440px;
-            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
+            background: var(--bg-card); border: 2px dashed var(--accent); border-radius: 10px;
+            padding: 28px 36px; text-align: center; max-width: 440px; box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
         }
-
-        .drop-box strong {
-            display: block;
-            font-size: 15px;
-            margin-top: 8px;
-        }
+        .drop-box strong { display: block; font-size: 15px; margin-top: 8px; }
 
         .toolbar {
             background: var(--bg-subtle);
@@ -484,13 +349,7 @@
             justify-content: space-between;
             gap: 8px;
         }
-
-        .toolbar-group {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            gap: 6px;
-        }
+        .toolbar-group { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 
         .input-ctrl, .select-ctrl {
             background: var(--bg-card);
@@ -500,25 +359,13 @@
             padding: 6px 8px;
             font-size: 12px;
         }
-
-        .input-ctrl:focus, .select-ctrl:focus {
-            outline: none;
-            border-color: var(--accent);
-        }
+        .input-ctrl:focus, .select-ctrl:focus { outline: none; border-color: var(--accent); }
 
         .btn {
-            border: 1px solid transparent;
-            border-radius: 4px;
-            padding: 7px 11px;
-            font-size: 12px;
-            font-weight: 600;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
+            border: 1px solid transparent; border-radius: 4px; padding: 7px 11px; font-size: 12px; font-weight: 600;
+            cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
             transition: background-color 0.14s ease, border-color 0.14s ease;
         }
-
         .btn:active { transform: scale(0.99); }
         .btn-primary { background: var(--accent); color: #ffffff; }
         .btn-primary:hover { background: var(--accent-hover); }
@@ -526,57 +373,23 @@
         .btn-dark:hover { background: #1e293b; }
         .btn-info { background: #0369a1; color: #ffffff; }
         .btn-info:hover { background: #075985; }
-        .btn-outline-green {
-            background: var(--bg-card);
-            color: var(--accent);
-            border-color: var(--accent);
-        }
+        .btn-outline-green { background: var(--bg-card); color: var(--accent); border-color: var(--accent); }
         .btn-outline-green:hover { background: var(--accent-soft); }
         .btn-danger { background: #b91c1c; color: #ffffff; }
-        .btn-ghost {
-            background: var(--bg-card);
-            color: var(--text-main);
-            border-color: var(--border-color);
-        }
+        .btn-ghost { background: var(--bg-card); color: var(--text-main); border-color: var(--border-color); }
         .btn-ghost:hover { border-color: var(--accent); }
-        .topbar .btn-ghost {
-            background: rgba(255, 255, 255, 0.05);
-            color: #f1f5f9;
-            border-color: rgba(255, 255, 255, 0.22);
-        }
-        .topbar .btn-ghost:hover {
-            border-color: #22c55e;
-            color: #ffffff;
-        }
+        .topbar .btn-ghost { background: rgba(255, 255, 255, 0.05); color: #f1f5f9; border-color: rgba(255, 255, 255, 0.22); }
+        .topbar .btn-ghost:hover { border-color: #22c55e; color: #ffffff; }
 
-        .table-wrap {
-            width: 100%;
-            overflow-x: auto;
-            max-height: 62vh;
-        }
+        .table-wrap { width: 100%; overflow-x: auto; max-height: 62vh; }
 
-        table.grid-table {
-            width: 100%;
-            border-collapse: collapse;
-            min-width: 1520px;
-        }
-
+        table.grid-table { width: 100%; border-collapse: collapse; min-width: 1520px; }
         table.grid-table thead th {
-            position: sticky;
-            top: 0;
-            z-index: 4;
-            background: var(--bg-th);
-            color: #ffffff;
-            font-size: 11px;
-            font-weight: 700;
-            text-transform: uppercase;
-            padding: 8px 6px;
-            border-right: 1px solid rgba(255, 255, 255, 0.16);
-            border-bottom: 2px solid #16a34a;
-            text-align: center;
-            white-space: nowrap;
+            position: sticky; top: 0; z-index: 4; background: var(--bg-th); color: #ffffff;
+            font-size: 11px; font-weight: 700; text-transform: uppercase; padding: 8px 6px;
+            border-right: 1px solid rgba(255, 255, 255, 0.16); border-bottom: 2px solid #16a34a;
+            text-align: center; white-space: nowrap;
         }
-
         table.grid-table tbody tr:hover { background: var(--row-hover); }
         table.grid-table tbody tr.row-ok { background: rgba(22, 163, 74, 0.07); }
         table.grid-table tbody tr.row-sol { background: rgba(37, 99, 235, 0.06); }
@@ -584,67 +397,16 @@
         table.grid-table tbody tr.row-container { box-shadow: inset 3px 0 0 #0284c7; background: rgba(2, 132, 199, 0.06); }
         table.grid-table tbody tr.row-prioridade { box-shadow: inset 3px 0 0 #d97706; background: rgba(217, 119, 6, 0.07); }
         table.grid-table tbody tr.row-container.row-prioridade { box-shadow: inset 4px 0 0 #dc2626; background: rgba(220, 38, 38, 0.08); }
+        table.grid-table tbody td { border-bottom: 1px solid var(--border-color); border-right: 1px solid var(--border-color); padding: 0; height: 36px; position: relative; }
 
-        table.grid-table tbody td {
-            border-bottom: 1px solid var(--border-color);
-            border-right: 1px solid var(--border-color);
-            padding: 0;
-            height: 36px;
-            position: relative;
-        }
+        .fab-cell-wrap { display: flex; align-items: center; width: 100%; height: 100%; position: relative; }
+        .cell-input, .cell-select { width: 100%; height: 100%; border: none; background: transparent; color: var(--text-main); font-size: 12px; padding: 0 7px; outline: none; }
+        .cell-select { font-family: monospace; font-size: 11.5px; font-weight: 700; text-align: center; cursor: pointer; }
+        .cell-select option { background: var(--bg-card); color: var(--text-main); }
+        .cell-input.mono { font-family: monospace; font-size: 11.5px; text-align: center; }
+        .cell-input:focus, .cell-select:focus { background: var(--bg-card); box-shadow: inset 0 0 0 2px var(--accent); }
 
-        .fab-cell-wrap {
-            display: flex;
-            align-items: center;
-            width: 100%;
-            height: 100%;
-            position: relative;
-        }
-
-        .cell-input, .cell-select {
-            width: 100%;
-            height: 100%;
-            border: none;
-            background: transparent;
-            color: var(--text-main);
-            font-size: 12px;
-            padding: 0 7px;
-            outline: none;
-        }
-
-        .cell-select {
-            font-family: monospace;
-            font-size: 11.5px;
-            font-weight: 700;
-            text-align: center;
-            cursor: pointer;
-        }
-
-        .cell-select option {
-            background: var(--bg-card);
-            color: var(--text-main);
-        }
-
-        .cell-input.mono {
-            font-family: monospace;
-            font-size: 11.5px;
-            text-align: center;
-        }
-
-        .cell-input:focus, .cell-select:focus {
-            background: var(--bg-card);
-            box-shadow: inset 0 0 0 2px var(--accent);
-        }
-
-        .badge {
-            display: inline-block;
-            padding: 2px 7px;
-            border-radius: 4px;
-            font-size: 10.5px;
-            font-weight: 800;
-            white-space: nowrap;
-        }
-
+        .badge { display: inline-block; padding: 2px 7px; border-radius: 4px; font-size: 10.5px; font-weight: 800; white-space: nowrap; }
         .b-cd { background: #f3e8ff; color: #5b21b6; border: 1px solid #d8b4fe; }
         .b-fab { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
         .b-ret { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
@@ -654,223 +416,170 @@
         .b-outros { background: #e5e7eb; color: #4b5563; }
         .b-cnt { background: #e0f2fe; color: #0369a1; border: 1px solid #7dd3fc; }
         .b-prio { background: #fef3c7; color: #b45309; border: 1px solid #fcd34d; }
+        .b-rapida { background: #dcfce7; color: #15803d; border: 1px solid #86efac; }
+        .b-mista { background: #ffedd5; color: #9a3412; border: 1px solid #fdba74; }
 
         .tag-btn {
-            border: 1px solid var(--border-color);
-            background: var(--bg-subtle);
-            color: var(--text-muted);
-            border-radius: 3px;
-            padding: 2px 5px;
-            font-size: 10px;
-            font-weight: 800;
-            cursor: pointer;
-            font-family: monospace;
+            border: 1px solid var(--border-color); background: var(--bg-subtle); color: var(--text-muted);
+            border-radius: 3px; padding: 2px 5px; font-size: 10px; font-weight: 800; cursor: pointer; font-family: monospace;
         }
-
         .tag-btn.active-cnt { background: #0284c7; border-color: #0284c7; color: #ffffff; }
         .tag-btn.active-prio { background: #d97706; border-color: #d97706; color: #ffffff; }
 
-        .row-num {
-            text-align: center;
-            font-family: monospace;
-            font-size: 11px;
-            color: var(--text-muted);
-            background: var(--bg-subtle);
-            width: 42px;
-        }
-
-        .row-actions {
-            text-align: center;
-            white-space: nowrap;
-            padding: 0 4px !important;
-            width: 68px;
-        }
+        .row-num { text-align: center; font-family: monospace; font-size: 11px; color: var(--text-muted); background: var(--bg-subtle); width: 42px; }
+        .row-actions { text-align: center; white-space: nowrap; padding: 0 4px !important; width: 68px; }
 
         .icon-btn {
-            background: var(--bg-card);
-            border: 1px solid var(--border-color);
-            color: var(--text-main);
-            border-radius: 4px;
-            padding: 3px 7px;
-            font-size: 11px;
-            font-weight: 600;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            gap: 4px;
+            background: var(--bg-card); border: 1px solid var(--border-color); color: var(--text-main);
+            border-radius: 4px; padding: 3px 7px; font-size: 11px; font-weight: 600; cursor: pointer;
+            display: inline-flex; align-items: center; gap: 4px;
         }
-
         .icon-btn:hover { border-color: var(--accent); }
         .icon-btn.del { color: var(--danger); }
 
-        .modal-backdrop {
-            display: none;
-            position: fixed;
-            inset: 0;
-            background: rgba(17, 24, 39, 0.65);
-            z-index: 999;
-            align-items: center;
-            justify-content: center;
-            padding: 12px;
+        /* Tela Análise / Sugestões */
+        .analise-grid-charts {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(260px, 1fr));
+            gap: 10px;
+            margin-bottom: 12px;
         }
+        @media (max-width: 1120px) { .analise-grid-charts { grid-template-columns: 1fr; } }
 
-        .modal-backdrop.open { display: flex; }
-
-        .modal-box {
-            width: 100%;
-            max-width: 700px;
-            max-height: 90vh;
-            display: flex;
-            flex-direction: column;
+        .chart-card {
             background: var(--bg-card);
             border: 1px solid var(--border-color);
-            border-radius: 8px;
-            overflow: hidden;
-            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
+            border-radius: 6px;
+            padding: 12px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
         }
 
-        .modal-box.wide { max-width: 960px; }
-
-        .modal-head {
-            background: var(--bg-subtle);
-            border-bottom: 1px solid var(--border-color);
-            padding: 11px 14px;
+        .chart-title {
+            font-size: 11.5px;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            letter-spacing: 0.03em;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            font-weight: 700;
-            font-size: 13px;
         }
 
-        .modal-body {
-            padding: 14px;
-            overflow-y: auto;
-        }
-
-        .paste-textarea {
+        .chart-box {
+            position: relative;
+            height: 220px;
             width: 100%;
-            min-height: 170px;
-            background: var(--bg-subtle);
-            color: var(--text-main);
-            border: 1px solid var(--border-color);
-            border-radius: 5px;
-            padding: 10px;
-            font-family: monospace;
-            font-size: 12px;
-            resize: vertical;
         }
 
-        .modal-foot {
+        .analise-panel-head {
             background: var(--bg-subtle);
-            border-top: 1px solid var(--border-color);
+            border-bottom: 1px solid var(--border-color);
             padding: 10px 14px;
             display: flex;
             flex-wrap: wrap;
             align-items: center;
             justify-content: space-between;
-            gap: 8px;
+            gap: 10px;
         }
 
-        .rel-grid {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(220px, 1fr));
-            gap: 8px;
-            margin-bottom: 12px;
+        .analise-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+            min-width: 820px;
         }
-
-        @media (max-width: 560px) {
-            .rel-grid { grid-template-columns: 1fr; }
+        .analise-table th, .analise-table td {
+            border-bottom: 1px solid var(--border-color);
+            padding: 9px 12px;
+            text-align: left;
+            vertical-align: middle;
         }
+        .analise-table thead th {
+            background: var(--bg-th);
+            color: #ffffff;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            border-bottom: 2px solid #16a34a;
+            white-space: nowrap;
+        }
+        .analise-table tbody tr:hover { background: var(--row-hover); }
 
-        .rel-opcao {
+        .score-bar-wrap {
+            width: 90px;
+            height: 7px;
             background: var(--bg-subtle);
             border: 1px solid var(--border-color);
-            border-radius: 6px;
-            padding: 10px;
-            text-align: left;
-            cursor: pointer;
-            color: var(--text-main);
-            display: flex;
-            flex-direction: column;
-            gap: 3px;
-            transition: all 0.14s ease;
+            border-radius: 999px;
+            overflow: hidden;
+            display: inline-block;
+            vertical-align: middle;
+            margin-right: 6px;
+        }
+        .score-bar-fill {
+            height: 100%;
+            background: var(--accent);
+            border-radius: 999px;
         }
 
+        .modal-backdrop {
+            display: none; position: fixed; inset: 0; background: rgba(17, 24, 39, 0.65);
+            z-index: 999; align-items: center; justify-content: center; padding: 12px;
+        }
+        .modal-backdrop.open { display: flex; }
+
+        .modal-box {
+            width: 100%; max-width: 700px; max-height: 90vh; display: flex; flex-direction: column;
+            background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 8px;
+            overflow: hidden; box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
+        }
+        .modal-box.wide { max-width: 960px; }
+
+        .modal-head {
+            background: var(--bg-subtle); border-bottom: 1px solid var(--border-color); padding: 11px 14px;
+            display: flex; align-items: center; justify-content: space-between; font-weight: 700; font-size: 13px;
+        }
+        .modal-body { padding: 14px; overflow-y: auto; }
+        .paste-textarea {
+            width: 100%; min-height: 170px; background: var(--bg-subtle); color: var(--text-main);
+            border: 1px solid var(--border-color); border-radius: 5px; padding: 10px;
+            font-family: monospace; font-size: 12px; resize: vertical;
+        }
+        .modal-foot {
+            background: var(--bg-subtle); border-top: 1px solid var(--border-color); padding: 10px 14px;
+            display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+        }
+
+        .rel-grid { display: grid; grid-template-columns: repeat(2, minmax(220px, 1fr)); gap: 8px; margin-bottom: 12px; }
+        @media (max-width: 560px) { .rel-grid { grid-template-columns: 1fr; } }
+        .rel-opcao {
+            background: var(--bg-subtle); border: 1px solid var(--border-color); border-radius: 6px; padding: 10px;
+            text-align: left; cursor: pointer; color: var(--text-main); display: flex; flex-direction: column; gap: 3px; transition: all 0.14s ease;
+        }
         .rel-opcao:hover { border-color: var(--accent); background: var(--accent-soft); }
         .rel-opcao strong { font-size: 12.5px; display: inline-flex; align-items: center; gap: 6px; }
         .rel-opcao span { font-size: 11px; color: var(--text-muted); }
 
         .rel-extra-box {
-            background: var(--bg-subtle);
-            border: 1px solid var(--border-color);
-            border-radius: 6px;
-            padding: 10px;
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-            font-size: 12px;
+            background: var(--bg-subtle); border: 1px solid var(--border-color); border-radius: 6px; padding: 10px;
+            display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; font-size: 12px;
         }
 
         .aviso-topo {
-            background: var(--bg-subtle);
-            border-bottom: 1px solid var(--border-color);
-            padding: 6px 12px;
-            font-size: 11px;
-            color: var(--text-muted);
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: space-between;
-            gap: 6px;
+            background: var(--bg-subtle); border-bottom: 1px solid var(--border-color); padding: 6px 12px;
+            font-size: 11px; color: var(--text-muted); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px;
         }
 
-        .acomp-table {
-            width: 100%;
-            border-collapse: collapse;
-            font-size: 12px;
-        }
+        .acomp-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+        .acomp-table th, .acomp-table td { border-bottom: 1px solid var(--border-color); padding: 8px 10px; text-align: left; }
+        .acomp-table th { background: var(--bg-subtle); font-size: 11px; text-transform: uppercase; color: var(--text-muted); position: sticky; top: 0; }
+        .acomp-analise { font-family: monospace; font-size: 11.5px; font-weight: 600; }
 
-        .acomp-table th, .acomp-table td {
-            border-bottom: 1px solid var(--border-color);
-            padding: 8px 10px;
-            text-align: left;
-        }
-
-        .acomp-table th {
-            background: var(--bg-subtle);
-            font-size: 11px;
-            text-transform: uppercase;
-            color: var(--text-muted);
-            position: sticky;
-            top: 0;
-        }
-
-        .acomp-analise {
-            font-family: monospace;
-            font-size: 11.5px;
-            font-weight: 600;
-        }
-
-        .db-ref-grid {
-            display: grid;
-            grid-template-columns: repeat(4, minmax(110px, 1fr));
-            gap: 6px;
-            margin-bottom: 12px;
-            font-family: monospace;
-            font-size: 11px;
-        }
-
-        @media (max-width: 560px) {
-            .db-ref-grid { grid-template-columns: repeat(2, 1fr); }
-        }
-
-        .db-ref-item {
-            background: var(--bg-subtle);
-            border: 1px solid var(--border-color);
-            border-radius: 4px;
-            padding: 6px 8px;
-        }
+        .db-ref-grid { display: grid; grid-template-columns: repeat(4, minmax(110px, 1fr)); gap: 6px; margin-bottom: 12px; font-family: monospace; font-size: 11px; }
+        @media (max-width: 560px) { .db-ref-grid { grid-template-columns: repeat(2, 1fr); } }
+        .db-ref-item { background: var(--bg-subtle); border: 1px solid var(--border-color); border-radius: 4px; padding: 6px 8px; }
     </style>
 </head>
 <body>
@@ -895,7 +604,7 @@
             <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
                 <h1 class="topbar-title">Fechamento 2026 - Controle Analítico de Caixas</h1>
                 <span id="live-status-badge" class="live-pill"><span class="live-dot"></span>TP</span>
-                <span id="db-status-badge" class="db-pill">Base: 0 caixas</span>
+                <span id="db-status-badge" class="db-pill">Base: 0</span>
             </div>
         </div>
         <div class="toolbar-group">
@@ -913,195 +622,290 @@
         </div>
     </header>
 
+    <nav class="view-tabs">
+        <button type="button" class="view-tab-btn active" data-tab="operacao">
+            Operação / Grade
+        </button>
+        <button type="button" class="view-tab-btn" data-tab="analise">
+            Sugestões Analíticas <span id="badge-sugestoes" class="tab-badge">0</span>
+        </button>
+    </nav>
+
     <main class="container">
-        <div class="historico-sutil">
-            <span><strong>Ordens:</strong> <span id="historico-ordens-lista" class="historico-lista" style="display:inline-flex;">Nenhuma</span></span>
-            <span id="resumo-base-sutil" style="font-family:monospace; font-size:10.5px;">Base: 0 caixas</span>
+        <!-- ABA 1: OPERAÇÃO / GRADE -->
+        <div id="view-operacao">
+            <div class="historico-sutil">
+                <span><strong>Ordens:</strong> <span id="historico-ordens-lista" class="historico-lista" style="display:inline-flex;">Nenhuma</span></span>
+                <span id="resumo-base-sutil" style="font-family:monospace; font-size:10.5px;">Base: 0 caixas</span>
+            </div>
+
+            <section class="fab-panel">
+                <div class="fab-header">
+                    <span class="fab-title-wrap">
+                        <svg class="ico ico-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                            <circle cx="12" cy="12" r="9"></circle>
+                            <polyline points="12 7 12 12 15 15"></polyline>
+                        </svg>
+                        <span id="resumo-fabricas-pendentes">Nenhuma fábrica com pendência</span>
+                    </span>
+                    <div class="toolbar-group">
+                        <button type="button" id="btn-toggle-rastreio" class="icon-btn">Histórico / Rastreio</button>
+                        <button type="button" id="btn-limpar-filtro-fab" class="icon-btn" style="display:none;">Mostrar Todas</button>
+                    </div>
+                </div>
+                <div id="grid-fabricas" class="fab-grid"></div>
+                <div id="painel-rastreio" class="rastreio-box">
+                    <div id="lista-rastreio" class="rastreio-lista"></div>
+                </div>
+            </section>
+
+            <section class="kpi-grid">
+                <div class="kpi-card" data-kpi-filtro="TODOS">
+                    <div class="kpi-head">
+                        <span class="kpi-label">Caixas / Ordens</span>
+                        <svg class="ico ico-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+                    </div>
+                    <div id="kpi-total" class="kpi-val">0 / 0</div>
+                    <div class="kpi-hint">Limpar filtros</div>
+                </div>
+                <div class="kpi-card cd" data-kpi-filtro="PEND_CD">
+                    <div class="kpi-head">
+                        <span class="kpi-label">Pendência CD</span>
+                        <svg class="ico" style="color:#6d28d9;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path></svg>
+                    </div>
+                    <div id="kpi-pend-cd" class="kpi-val" style="color:#6d28d9;">0</div>
+                    <div class="kpi-hint">Com Data Sorter</div>
+                </div>
+                <div class="kpi-card fab" data-kpi-filtro="PEND_FAB">
+                    <div class="kpi-head">
+                        <span class="kpi-label">Pendência Fábrica</span>
+                        <svg class="ico" style="color:#dc2626;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M2 20h20"></path><path d="M5 20V8l7 4V8l7 4v8"></path></svg>
+                    </div>
+                    <div id="kpi-pend-fab" class="kpi-val" style="color:#dc2626;">0</div>
+                    <div class="kpi-hint">Sem Data Sorter</div>
+                </div>
+                <div class="kpi-card rem" data-kpi-filtro="REMARCACAO">
+                    <div class="kpi-head">
+                        <span class="kpi-label">Remarcação</span>
+                        <svg class="ico" style="color:#0f766e;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="17 1 21 5 17 9"></polyline><path d="M3 11V9a4 4 0 0 1 4-4h14"></path><polyline points="7 23 3 19 7 15"></polyline><path d="M21 13v2a4 4 0 0 1-4 4H3"></path></svg>
+                    </div>
+                    <div id="kpi-remarcacao" class="kpi-val" style="color:#0f766e;">0</div>
+                    <div class="kpi-hint">Lote 8 ou 9</div>
+                </div>
+                <div class="kpi-card ret" data-kpi-filtro="RETRABALHADA">
+                    <div class="kpi-head">
+                        <span class="kpi-label">Foi Retrabalhada</span>
+                        <svg class="ico" style="color:#d97706;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path></svg>
+                    </div>
+                    <div id="kpi-retrabalhada" class="kpi-val" style="color:#d97706;">0</div>
+                    <div class="kpi-hint">Retrabalhada</div>
+                </div>
+                <div class="kpi-card sol" data-acao-filtro="Solicitada">
+                    <div class="kpi-head">
+                        <span class="kpi-label">Solicitada</span>
+                        <svg class="ico" style="color:#2563eb;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+                    </div>
+                    <div id="kpi-solicitada" class="kpi-val" style="color:#2563eb;">0</div>
+                    <div class="kpi-hint">Ação: Solicitada</div>
+                </div>
+                <div class="kpi-card ok" data-acao-filtro="OK">
+                    <div class="kpi-head">
+                        <span class="kpi-label">Status: OK</span>
+                        <svg class="ico ico-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    </div>
+                    <div id="kpi-ok" class="kpi-val" style="color:var(--accent);">0</div>
+                    <div class="kpi-hint">Ação: OK</div>
+                </div>
+                <div class="kpi-card fech" data-fechamento-filtro="FECHADAS">
+                    <div class="kpi-head">
+                        <span class="kpi-label">Ordens Fechadas</span>
+                        <svg class="ico ico-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
+                    </div>
+                    <div id="kpi-ordens-fechadas" class="kpi-val" style="color:var(--accent);">0</div>
+                    <div class="kpi-hint">Fechadas</div>
+                </div>
+            </section>
+
+            <section id="painel-principal" class="panel">
+                <div class="fechar-ordem-bar">
+                    <div class="toolbar-group">
+                        <strong>Ordem:</strong>
+                        <select id="select-ordem-fechar" class="select-ctrl">
+                            <option value="">Selecione uma ordem...</option>
+                        </select>
+                        <button type="button" id="btn-fechar-ordem" class="btn btn-primary">Fechar Ordem</button>
+                        <button type="button" id="btn-reabrir-ordem" class="btn btn-ghost">Reabrir</button>
+                        <button type="button" id="btn-marcar-container" class="btn btn-ghost">Marcar Container</button>
+                        <button type="button" id="btn-marcar-prioridade" class="btn btn-ghost">Marcar Prioridade</button>
+                    </div>
+                    <div id="lista-ordens-fechadas" class="ordens-fechadas-tags"></div>
+                </div>
+
+                <div class="toolbar">
+                    <div class="toolbar-group">
+                        <input type="file" id="input-arquivo-xls" accept=".xls,.xlsx,.csv" multiple style="display:none;">
+                        <button type="button" id="btn-importar-xls" class="btn btn-dark">Importar / Arrastar</button>
+                        <button type="button" id="btn-abrir-modal" class="btn btn-outline-green">Colar SIAG</button>
+                        <button type="button" id="btn-nova-linha" class="btn btn-primary">Nova Linha</button>
+                    </div>
+
+                    <div class="toolbar-group">
+                        <input type="text" id="campo-busca" class="input-ctrl" placeholder="Buscar ordem, caixa, produto, lote...">
+                        <select id="filtro-ordem" class="select-ctrl"><option value="TODAS">Todas as ordens</option></select>
+                        <select id="filtro-marcador" class="select-ctrl">
+                            <option value="TODOS">Marcação: Todas</option>
+                            <option value="CONTAINER">Somente Container</option>
+                            <option value="PRIORIDADE">Somente Prioridade</option>
+                            <option value="CNT_OU_PRIO">Container ou Prioridade</option>
+                        </select>
+                        <select id="filtro-fabrica" class="select-ctrl">
+                            <option value="TODAS">Todas as fábricas</option>
+                            <option value="1">Fábrica 1</option>
+                            <option value="2">Fábrica 2</option>
+                            <option value="3">Fábrica 3</option>
+                            <option value="4">Fábrica 4</option>
+                            <option value="5">Fábrica 5</option>
+                            <option value="6">Fábrica 6</option>
+                            <option value="7">Fábrica 7</option>
+                            <option value="8">Fábrica 8</option>
+                            <option value="SEM">Sem fábrica</option>
+                        </select>
+                        <select id="filtro-diagnostico" class="select-ctrl">
+                            <option value="TODOS">Todos os diagnósticos</option>
+                            <option value="REMARCACAO">Remarcação</option>
+                            <option value="PEND_CD">Pendência CD</option>
+                            <option value="PEND_FAB">Pendência Fábrica</option>
+                            <option value="RETRABALHADA">Foi Retrabalhada</option>
+                        </select>
+                        <select id="filtro-acao" class="select-ctrl">
+                            <option value="TODAS">Todas ações</option>
+                            <option value="Pendente">Pendente</option>
+                            <option value="Solicitada">Solicitada</option>
+                            <option value="OK">OK</option>
+                        </select>
+                        <select id="filtro-perfil-ordem" class="select-ctrl">
+                            <option value="TODAS">Perfil da ordem: Todas</option>
+                            <option value="APENAS_CD">Ordens apenas pendências CD</option>
+                            <option value="APENAS_FAB">Ordens apenas pendências Fábrica</option>
+                            <option value="MISTAS">Ordens mistas (CD + Fábrica)</option>
+                        </select>
+                        <select id="filtro-fechamento" class="select-ctrl">
+                            <option value="TODAS">Ordens: Todas</option>
+                            <option value="ABERTAS">Somente Abertas</option>
+                            <option value="FECHADAS">Somente Fechadas</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="aviso-topo">
+                    <span id="msg-status">Pronto</span>
+                    <span id="contador-salvo">TP</span>
+                </div>
+
+                <div class="table-wrap">
+                    <table class="grid-table">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Ordem SIAG</th>
+                                <th>Ordem / Destaque</th>
+                                <th>Caixa</th>
+                                <th>Produto</th>
+                                <th>Cor</th>
+                                <th>Grade</th>
+                                <th>Situação</th>
+                                <th>Data Embalagem</th>
+                                <th>Data Sorter</th>
+                                <th>Diagnóstico / Origem</th>
+                                <th>Fábrica (1-8)</th>
+                                <th>Ação Status</th>
+                                <th>Lote</th>
+                                <th>Box</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbody-dados"></tbody>
+                    </table>
+                </div>
+            </section>
         </div>
 
-        <section class="fab-panel">
-            <div class="fab-header">
-                <span class="fab-title-wrap">
-                    <svg class="ico ico-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                        <circle cx="12" cy="12" r="9"></circle>
-                        <polyline points="12 7 12 12 15 15"></polyline>
-                    </svg>
-                    <span id="resumo-fabricas-pendentes">Nenhuma fábrica com pendência</span>
-                </span>
-                <div class="toolbar-group">
-                    <button type="button" id="btn-toggle-rastreio" class="icon-btn">Histórico / Rastreio</button>
-                    <button type="button" id="btn-limpar-filtro-fab" class="icon-btn" style="display:none;">Mostrar Todas</button>
-                </div>
-            </div>
-            <div id="grid-fabricas" class="fab-grid"></div>
-            <div id="painel-rastreio" class="rastreio-box">
-                <div id="lista-rastreio" class="rastreio-lista"></div>
-            </div>
-        </section>
-
-        <section class="kpi-grid">
-            <div class="kpi-card" data-kpi-filtro="TODOS">
-                <div class="kpi-head">
-                    <span class="kpi-label">Caixas / Ordens</span>
-                    <svg class="ico ico-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
-                </div>
-                <div id="kpi-total" class="kpi-val">0 / 0</div>
-                <div class="kpi-hint">Limpar filtros</div>
-            </div>
-            <div class="kpi-card cd" data-kpi-filtro="PEND_CD">
-                <div class="kpi-head">
-                    <span class="kpi-label">Pendência CD</span>
-                    <svg class="ico" style="color:#6d28d9;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path></svg>
-                </div>
-                <div id="kpi-pend-cd" class="kpi-val" style="color:#6d28d9;">0</div>
-                <div class="kpi-hint">Com Data Sorter</div>
-            </div>
-            <div class="kpi-card fab" data-kpi-filtro="PEND_FAB">
-                <div class="kpi-head">
-                    <span class="kpi-label">Pendência Fábrica</span>
-                    <svg class="ico" style="color:#dc2626;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M2 20h20"></path><path d="M5 20V8l7 4V8l7 4v8"></path></svg>
-                </div>
-                <div id="kpi-pend-fab" class="kpi-val" style="color:#dc2626;">0</div>
-                <div class="kpi-hint">Sem Data Sorter</div>
-            </div>
-            <div class="kpi-card rem" data-kpi-filtro="REMARCACAO">
-                <div class="kpi-head">
-                    <span class="kpi-label">Remarcação</span>
-                    <svg class="ico" style="color:#0f766e;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="17 1 21 5 17 9"></polyline><path d="M3 11V9a4 4 0 0 1 4-4h14"></path><polyline points="7 23 3 19 7 15"></polyline><path d="M21 13v2a4 4 0 0 1-4 4H3"></path></svg>
-                </div>
-                <div id="kpi-remarcacao" class="kpi-val" style="color:#0f766e;">0</div>
-                <div class="kpi-hint">Lote 8 ou 9</div>
-            </div>
-            <div class="kpi-card ret" data-kpi-filtro="RETRABALHADA">
-                <div class="kpi-head">
-                    <span class="kpi-label">Foi Retrabalhada</span>
-                    <svg class="ico" style="color:#d97706;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path></svg>
-                </div>
-                <div id="kpi-retrabalhada" class="kpi-val" style="color:#d97706;">0</div>
-                <div class="kpi-hint">Retrabalhada</div>
-            </div>
-            <div class="kpi-card sol" data-acao-filtro="Solicitada">
-                <div class="kpi-head">
-                    <span class="kpi-label">Solicitada</span>
-                    <svg class="ico" style="color:#2563eb;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
-                </div>
-                <div id="kpi-solicitada" class="kpi-val" style="color:#2563eb;">0</div>
-                <div class="kpi-hint">Ação: Solicitada</div>
-            </div>
-            <div class="kpi-card ok" data-acao-filtro="OK">
-                <div class="kpi-head">
-                    <span class="kpi-label">Status: OK</span>
-                    <svg class="ico ico-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                </div>
-                <div id="kpi-ok" class="kpi-val" style="color:var(--accent);">0</div>
-                <div class="kpi-hint">Ação: OK</div>
-            </div>
-            <div class="kpi-card fech" data-fechamento-filtro="FECHADAS">
-                <div class="kpi-head">
-                    <span class="kpi-label">Ordens Fechadas</span>
-                    <svg class="ico ico-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
-                </div>
-                <div id="kpi-ordens-fechadas" class="kpi-val" style="color:var(--accent);">0</div>
-                <div class="kpi-hint">Fechadas</div>
-            </div>
-        </section>
-
-        <section id="painel-principal" class="panel">
-            <div class="fechar-ordem-bar">
-                <div class="toolbar-group">
-                    <strong>Ordem:</strong>
-                    <select id="select-ordem-fechar" class="select-ctrl">
-                        <option value="">Selecione uma ordem...</option>
-                    </select>
-                    <button type="button" id="btn-fechar-ordem" class="btn btn-primary">Fechar Ordem</button>
-                    <button type="button" id="btn-reabrir-ordem" class="btn btn-ghost">Reabrir</button>
-                    <button type="button" id="btn-marcar-container" class="btn btn-ghost">Marcar Container</button>
-                    <button type="button" id="btn-marcar-prioridade" class="btn btn-ghost">Marcar Prioridade</button>
-                </div>
-                <div id="lista-ordens-fechadas" class="ordens-fechadas-tags"></div>
-            </div>
-
-            <div class="toolbar">
-                <div class="toolbar-group">
-                    <input type="file" id="input-arquivo-xls" accept=".xls,.xlsx,.csv" multiple style="display:none;">
-                    <button type="button" id="btn-importar-xls" class="btn btn-dark">Importar / Arrastar</button>
-                    <button type="button" id="btn-abrir-modal" class="btn btn-outline-green">Colar SIAG</button>
-                    <button type="button" id="btn-nova-linha" class="btn btn-primary">Nova Linha</button>
+        <!-- ABA 2: SUGESTÕES ANALÍTICAS & GRÁFICOS -->
+        <div id="view-analise" style="display:none;">
+            <section class="analise-grid-charts">
+                <div class="chart-card">
+                    <div class="chart-title">
+                        <span>Distribuição de Pendências</span>
+                        <span style="font-family:monospace; font-size:10.5px;">Por tipo</span>
+                    </div>
+                    <div class="chart-box">
+                        <canvas id="chart-diagnosticos"></canvas>
+                    </div>
                 </div>
 
-                <div class="toolbar-group">
-                    <input type="text" id="campo-busca" class="input-ctrl" placeholder="Buscar ordem, caixa, produto, lote...">
-                    <select id="filtro-ordem" class="select-ctrl"><option value="TODAS">Todas as ordens</option></select>
-                    <select id="filtro-marcador" class="select-ctrl">
-                        <option value="TODOS">Marcação: Todas</option>
-                        <option value="CONTAINER">Somente Container</option>
-                        <option value="PRIORIDADE">Somente Prioridade</option>
-                        <option value="CNT_OU_PRIO">Container ou Prioridade</option>
-                    </select>
-                    <select id="filtro-fabrica" class="select-ctrl">
-                        <option value="TODAS">Todas as fábricas</option>
-                        <option value="1">Fábrica 1</option>
-                        <option value="2">Fábrica 2</option>
-                        <option value="3">Fábrica 3</option>
-                        <option value="4">Fábrica 4</option>
-                        <option value="5">Fábrica 5</option>
-                        <option value="6">Fábrica 6</option>
-                        <option value="7">Fábrica 7</option>
-                        <option value="8">Fábrica 8</option>
-                        <option value="SEM">Sem fábrica</option>
-                    </select>
-                    <select id="filtro-diagnostico" class="select-ctrl">
-                        <option value="TODOS">Todos os diagnósticos</option>
-                        <option value="REMARCACAO">Remarcação</option>
-                        <option value="PEND_CD">Pendência CD</option>
-                        <option value="PEND_FAB">Pendência Fábrica</option>
-                        <option value="RETRABALHADA">Foi Retrabalhada</option>
-                    </select>
-                    <select id="filtro-acao" class="select-ctrl">
-                        <option value="TODAS">Todas ações</option>
-                        <option value="Pendente">Pendente</option>
-                        <option value="Solicitada">Solicitada</option>
-                        <option value="OK">OK</option>
-                    </select>
-                    <select id="filtro-fechamento" class="select-ctrl">
-                        <option value="TODAS">Ordens: Todas</option>
-                        <option value="ABERTAS">Somente Abertas</option>
-                        <option value="FECHADAS">Somente Fechadas</option>
-                    </select>
+                <div class="chart-card">
+                    <div class="chart-title">
+                        <span>Pendências por Fábrica</span>
+                        <span style="font-family:monospace; font-size:10.5px;">Ativas (Fáb. / Rem.)</span>
+                    </div>
+                    <div class="chart-box">
+                        <canvas id="chart-fabricas"></canvas>
+                    </div>
                 </div>
-            </div>
 
-            <div class="aviso-topo">
-                <span id="msg-status">Pronto</span>
-                <span id="contador-salvo">TP</span>
-            </div>
+                <div class="chart-card">
+                    <div class="chart-title">
+                        <span>Perfil das Ordens Abertas</span>
+                        <span style="font-family:monospace; font-size:10.5px;">CD vs Fábrica vs Mista</span>
+                    </div>
+                    <div class="chart-box">
+                        <canvas id="chart-perfil-ordens"></canvas>
+                    </div>
+                </div>
+            </section>
 
-            <div class="table-wrap">
-                <table class="grid-table">
-                    <thead>
-                        <tr>
-                            <th>#</th>
-                            <th>Ordem SIAG</th>
-                            <th>Ordem / Destaque</th>
-                            <th>Caixa</th>
-                            <th>Produto</th>
-                            <th>Cor</th>
-                            <th>Grade</th>
-                            <th>Situação</th>
-                            <th>Data Embalagem</th>
-                            <th>Data Sorter</th>
-                            <th>Diagnóstico / Origem</th>
-                            <th>Fábrica (1-8)</th>
-                            <th>Ação Status</th>
-                            <th>Lote</th>
-                            <th>Box</th>
-                            <th>Ações</th>
-                        </tr>
-                    </thead>
-                    <tbody id="tbody-dados"></tbody>
-                </table>
-            </div>
-        </section>
+            <section class="panel">
+                <div class="analise-panel-head">
+                    <div>
+                        <strong style="font-size:13px;">Priorização Inteligente de Fechamento</strong>
+                        <div style="font-size:11px; color:var(--text-muted); margin-top:2px;">
+                            Ranking automático considerando: Containers primeiro, apenas pendências CD e menor volume de pendências.
+                        </div>
+                    </div>
+                    <div class="toolbar-group">
+                        <input type="text" id="analise-busca" class="input-ctrl" placeholder="Buscar ordem...">
+                        <select id="analise-filtro-perfil" class="select-ctrl">
+                            <option value="TODAS">Perfil: Todas</option>
+                            <option value="APENAS_CD">Apenas pendências CD</option>
+                            <option value="APENAS_FAB">Apenas pendências Fábrica</option>
+                            <option value="MISTAS">Mistas (CD + Fábrica)</option>
+                        </select>
+                        <label style="cursor:pointer; font-size:12px; display:inline-flex; align-items:center; gap:5px;">
+                            <input type="checkbox" id="analise-incluir-fechadas">
+                            Incluir fechadas
+                        </label>
+                    </div>
+                </div>
+
+                <div class="table-wrap" style="max-height:58vh;">
+                    <table class="analise-table">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Ordem</th>
+                                <th>Prioridade / Classificação</th>
+                                <th>Status</th>
+                                <th>Detalhamento</th>
+                                <th>Total Pend.</th>
+                                <th>Facilidade</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbody-analise"></tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
     </main>
 
     <!-- MODAL BASE DE DADOS CLEAN -->
@@ -1269,14 +1073,8 @@
 
             var STORAGE_KEY = 'fechamento_2026_v21_clean';
             var MAPA_FABRICA_REFERENCIA = {
-                '7501': '1',
-                '7579': '2',
-                '7581': '5',
-                '7506': '6',
-                '7507': '7',
-                '7508': '8',
-                '7002': '1',
-                '7101': '1'
+                '7501': '1', '7579': '2', '7581': '5', '7506': '6',
+                '7507': '7', '7508': '8', '7002': '1', '7101': '1'
             };
 
             var linhas = [];
@@ -1291,6 +1089,11 @@
             var pollTimer = null;
             var rtSocket = null;
             var acompFiltroModo = 'TODOS';
+            var abaAtiva = 'operacao';
+
+            var chartDiagInst = null;
+            var chartFabInst = null;
+            var chartPerfilInst = null;
 
             function sbHeaders(extra) {
                 return Object.assign({
@@ -1358,10 +1161,7 @@
                 var total = 0;
                 Object.keys(baseCaixasFabrica).forEach(function (cx) {
                     var f = normalizarFabNum(baseCaixasFabrica[cx]);
-                    if (f) {
-                        total++;
-                        porFab[f] = (porFab[f] || 0) + 1;
-                    }
+                    if (f) { total++; porFab[f] = (porFab[f] || 0) + 1; }
                 });
                 baseRefResumo = {
                     total: total,
@@ -1396,37 +1196,23 @@
             function parsearBaseDadosBuffer(arrayBuffer) {
                 var data = new Uint8Array(arrayBuffer);
                 var wb = XLSX.read(data, { type: 'array', cellDates: true });
-                var mapaExtraido = {};
-                var encontrados = 0;
+                var mapaExtraido = {}, encontrados = 0;
 
                 for (var sIdx = 0; sIdx < wb.SheetNames.length; sIdx++) {
                     var ws = wb.Sheets[wb.SheetNames[sIdx]];
                     var rows = XLSX.utils.sheet_to_json(ws, { defval: '', raw: false });
-
                     for (var i = 0; i < rows.length; i++) {
                         var rawRow = rows[i];
                         var keys = Object.keys(rawRow);
                         if (!keys.length) continue;
-
                         var primeiraColVal = formatarCelulaExcel(rawRow[keys[0]]);
                         var fabMapped = mapearCodigoReferenciaParaFabrica(primeiraColVal);
-
                         var map = {};
-                        keys.forEach(function (k) {
-                            map[normalizarChaveColuna(k)] = formatarCelulaExcel(rawRow[k]);
-                        });
-
-                        if (!fabMapped) {
-                            fabMapped = normalizarFabNum(map['fabrica'] || map['codfabrica'] || map['referencia'] || '');
-                        }
-
+                        keys.forEach(function (k) { map[normalizarChaveColuna(k)] = formatarCelulaExcel(rawRow[k]); });
+                        if (!fabMapped) fabMapped = normalizarFabNum(map['fabrica'] || map['codfabrica'] || map['referencia'] || '');
                         var cxRaw = map['caixa'] || map['sscc'] || map['codigocaixa'] || '';
                         var cxNorm = normalizarCaixa(cxRaw);
-
-                        if (cxNorm && fabMapped) {
-                            mapaExtraido[cxNorm] = fabMapped;
-                            encontrados++;
-                        }
+                        if (cxNorm && fabMapped) { mapaExtraido[cxNorm] = fabMapped; encontrados++; }
                     }
                 }
                 return { mapa: mapaExtraido, encontrados: encontrados };
@@ -1450,9 +1236,7 @@
                     }
                     var file = files[idx++], reader = new FileReader();
                     reader.onload = function (ev) {
-                        try {
-                            Object.assign(acumMapa, parsearBaseDadosBuffer(ev.target.result).mapa);
-                        } catch (err) {}
+                        try { Object.assign(acumMapa, parsearBaseDadosBuffer(ev.target.result).mapa); } catch (err) {}
                         proximo();
                     };
                     reader.readAsArrayBuffer(file);
@@ -1529,10 +1313,58 @@
             function getMarcacaoOrdem(ord) {
                 var o = String(ord || '').trim();
                 if (!o || !ordensMarcadas[o]) return { container: false, prioridade: false };
-                return {
-                    container: Boolean(ordensMarcadas[o].container),
-                    prioridade: Boolean(ordensMarcadas[o].prioridade)
-                };
+                return { container: Boolean(ordensMarcadas[o].container), prioridade: Boolean(ordensMarcadas[o].prioridade) };
+            }
+
+            /* === RESUMO ANALÍTICO POR ORDEM === */
+            function calcularResumoOrdens() {
+                var mapa = {};
+                for (var i = 0; i < linhas.length; i++) {
+                    var r = linhas[i];
+                    if (ehVazia(r)) continue;
+                    var ord = String(r.ordem || '').trim();
+                    if (!ord) continue;
+                    if (!mapa[ord]) {
+                        mapa[ord] = { ordem: ord, cd: 0, fab: 0, rem: 0, ret: 0, total: 0, ativas: 0, ok: 0 };
+                    }
+                    var diag = diagnosticarLinha(r);
+                    var st = normalizarAcaoStatus(r.acaoStatus);
+                    mapa[ord].total++;
+                    if (st === 'OK') mapa[ord].ok++;
+                    else mapa[ord].ativas++;
+
+                    if (diag === 'PEND_CD') mapa[ord].cd++;
+                    else if (diag === 'PEND_FAB') mapa[ord].fab++;
+                    else if (diag === 'REMARCACAO') mapa[ord].rem++;
+                    else if (diag === 'RETRABALHADA') mapa[ord].ret++;
+                }
+
+                Object.keys(mapa).forEach(function (ord) {
+                    var item = mapa[ord];
+                    var marc = getMarcacaoOrdem(ord);
+                    item.container = marc.container;
+                    item.prioridade = marc.prioridade;
+                    item.fechada = Boolean(ordensFechadas[ord]);
+                    var fabGrupo = item.fab + item.rem + item.ret;
+                    item.fabGrupo = fabGrupo;
+
+                    if (item.cd > 0 && fabGrupo === 0) item.perfil = 'APENAS_CD';
+                    else if (item.cd === 0 && fabGrupo > 0) item.perfil = 'APENAS_FAB';
+                    else if (item.cd > 0 && fabGrupo > 0) item.perfil = 'MISTAS';
+                    else item.perfil = 'OUTRAS';
+
+                    // Pontuação de facilidade (0 a 100)
+                    var score = 100;
+                    if (item.perfil === 'APENAS_CD') score -= 0;
+                    else if (item.perfil === 'MISTAS') score -= 28;
+                    else if (item.perfil === 'APENAS_FAB') score -= 45;
+                    score -= Math.min(45, Math.max(0, item.ativas - 1) * 7);
+                    if (item.container) score += 15;
+                    if (item.prioridade) score += 8;
+                    item.score = Math.max(5, Math.min(100, Math.round(score)));
+                });
+
+                return mapa;
             }
 
             function registrarOrdensNoHistorico(listaOrdens) {
@@ -1554,9 +1386,7 @@
                 }
                 historicoOrdens = historicoOrdens.filter(function (h) { return Boolean(presentes[h.ordem]); });
                 Object.keys(presentes).forEach(function (o) {
-                    if (!historicoOrdens.some(function (h) { return h.ordem === o; })) {
-                        historicoOrdens.push({ ordem: o, hora: agoraCurto() });
-                    }
+                    if (!historicoOrdens.some(function (h) { return h.ordem === o; })) historicoOrdens.push({ ordem: o, hora: agoraCurto() });
                 });
                 if (historicoOrdens.length > 12) historicoOrdens = historicoOrdens.slice(0, 12);
             }
@@ -1574,16 +1404,9 @@
                 for (var i = 0; i < linhas.length; i++) {
                     var r = linhas[i];
                     if (r === linhaOrigem || ehVazia(r)) continue;
-                    if (
-                        String(r.ordem || '').trim() === ordOrig &&
-                        normalizarCodigo(r.produto) === pOrig &&
-                        normalizarCodigo(r.cor) === cOrig &&
-                        normalizarCodigo(r.grade) === gOrig
-                    ) {
-                        if (String(r.fabrica || '') !== fabLimpa) {
-                            r.fabrica = fabLimpa;
-                            count++;
-                        }
+                    if (String(r.ordem || '').trim() === ordOrig && normalizarCodigo(r.produto) === pOrig &&
+                        normalizarCodigo(r.cor) === cOrig && normalizarCodigo(r.grade) === gOrig) {
+                        if (String(r.fabrica || '') !== fabLimpa) { r.fabrica = fabLimpa; count++; }
                     }
                 }
                 return count;
@@ -1592,13 +1415,10 @@
             function sincronizarRastreioFabricas() {
                 var ativasPorFab = {};
                 for (var i = 0; i < linhas.length; i++) {
-                    var r = linhas[i];
-                    var f = Number(r.fabrica);
+                    var r = linhas[i], f = Number(r.fabrica);
                     if (!(f >= 1 && f <= 8)) continue;
                     var fKey = String(f);
-                    if (!rastreioFabricas[fKey]) {
-                        rastreioFabricas[fKey] = { totalVisto: 0, ultimaOrdem: '', ultimaCaixa: '', registradoEm: agoraCurto(), resolvidoEm: '' };
-                    }
+                    if (!rastreioFabricas[fKey]) rastreioFabricas[fKey] = { totalVisto: 0, ultimaOrdem: '', ultimaCaixa: '', registradoEm: agoraCurto(), resolvidoEm: '' };
                     if (ehPendenciaFabricaAtiva(r)) {
                         if (!ativasPorFab[fKey]) ativasPorFab[fKey] = [];
                         ativasPorFab[fKey].push(r);
@@ -1631,12 +1451,7 @@
                     var statusTxt = info.resolvidoEm
                         ? '<span style="color:var(--accent); font-weight:700;">' + escaparAttr(info.resolvidoEm) + '</span>'
                         : '<span style="color:var(--danger); font-weight:700;">' + escaparAttr(info.registradoEm || '-') + '</span>';
-                    itens.push(
-                        '<div class="rastreio-item">' +
-                        '<span><strong>FÁB. ' + p + '</strong> • ' + info.totalVisto + ' cx • ' + escaparAttr(info.ultimaOrdem || '-') + '</span>' +
-                        statusTxt +
-                        '</div>'
-                    );
+                    itens.push('<div class="rastreio-item"><span><strong>FÁB. ' + p + '</strong> • ' + info.totalVisto + ' cx • ' + escaparAttr(info.ultimaOrdem || '-') + '</span>' + statusTxt + '</div>');
                 }
                 el.innerHTML = itens.length ? itens.join('') : '<div style="color:var(--text-muted);">Sem registros</div>';
             }
@@ -1644,24 +1459,16 @@
             function renderizarHistoricoSutil() {
                 var el = document.getElementById('historico-ordens-lista');
                 if (!el) return;
-                if (!historicoOrdens || historicoOrdens.length === 0) {
-                    el.innerHTML = '<span style="color:var(--text-muted);">Nenhuma</span>';
-                    return;
-                }
+                if (!historicoOrdens || historicoOrdens.length === 0) { el.innerHTML = '<span style="color:var(--text-muted);">Nenhuma</span>'; return; }
                 el.innerHTML = historicoOrdens.slice(0, 8).map(function (h) {
                     var m = getMarcacaoOrdem(h.ordem);
                     var cls = 'hist-chip' + (m.container ? ' is-container' : '') + (m.prioridade ? ' is-prioridade' : '');
                     var flags = (m.container ? ' [CNT]' : '') + (m.prioridade ? ' [PRIO]' : '');
-                    return '<button type="button" class="' + cls + '" data-hist-ordem="' + escaparAttr(h.ordem) + '">' +
-                        '<strong>' + escaparAttr(h.ordem) + '</strong>' + flags + ' <span>' + escaparAttr(h.hora || '') + '</span></button>';
+                    return '<button type="button" class="' + cls + '" data-hist-ordem="' + escaparAttr(h.ordem) + '"><strong>' + escaparAttr(h.ordem) + '</strong>' + flags + ' <span>' + escaparAttr(h.hora || '') + '</span></button>';
                 }).join('');
             }
 
-            function setStatus(msg) {
-                var el = document.getElementById('msg-status');
-                if (el) el.textContent = msg;
-            }
-
+            function setStatus(msg) { var el = document.getElementById('msg-status'); if (el) el.textContent = msg; }
             function setLiveBadge(online, label) {
                 var badge = document.getElementById('live-status-badge');
                 if (!badge) return;
@@ -1692,29 +1499,18 @@
                 var ch = String(row.chave_unica || '');
                 var mDup = ch.match(/\|DUP:([^|]+)$/);
                 return {
-                    ordem: row.ordem || '',
-                    caixa: row.caixa || '',
-                    produto: row.produto || '',
-                    cor: row.cor || '',
-                    grade: row.grade || '',
-                    situacao: row.situacao || '',
-                    dataEmbalagem: row.data_embalagem || '',
-                    dataSorter: row.data_sorter || '',
-                    fabrica: row.fabrica || '',
-                    acaoStatus: normalizarAcaoStatus(row.acao_status),
-                    lote: row.lote || '',
-                    box: row.box || '',
-                    _dupTag: mDup ? mDup[1] : ''
+                    ordem: row.ordem || '', caixa: row.caixa || '', produto: row.produto || '', cor: row.cor || '',
+                    grade: row.grade || '', situacao: row.situacao || '', dataEmbalagem: row.data_embalagem || '',
+                    dataSorter: row.data_sorter || '', fabrica: row.fabrica || '', acaoStatus: normalizarAcaoStatus(row.acao_status),
+                    lote: row.lote || '', box: row.box || '', _dupTag: mDup ? mDup[1] : ''
                 };
             }
 
             function broadcastMudancaRealtime() {
                 if (rtSocket && rtSocket.readyState === WebSocket.OPEN) {
                     rtSocket.send(JSON.stringify({
-                        topic: 'realtime:public:fechamento_live',
-                        event: 'broadcast',
-                        payload: { sender: CLIENT_ID, ts: Date.now() },
-                        ref: String(Date.now())
+                        topic: 'realtime:public:fechamento_live', event: 'broadcast',
+                        payload: { sender: CLIENT_ID, ts: Date.now() }, ref: String(Date.now())
                     }));
                 }
             }
@@ -1723,24 +1519,14 @@
                 opcoes = opcoes || {};
                 try {
                     var validas = linhas.filter(function (r) { return !ehVazia(r); });
-
                     if (opcoes.limparTudo) {
-                        await fetch(SUPABASE_URL + '/rest/v1/fechamento_caixas?id=gt.0', {
-                            method: 'DELETE',
-                            headers: sbHeaders()
-                        });
+                        await fetch(SUPABASE_URL + '/rest/v1/fechamento_caixas?id=gt.0', { method: 'DELETE', headers: sbHeaders() });
                     } else if (Array.isArray(opcoes.removerChaves) && opcoes.removerChaves.length > 0) {
                         for (var rc = 0; rc < opcoes.removerChaves.length; rc++) {
-                            await fetch(
-                                SUPABASE_URL + '/rest/v1/fechamento_caixas?chave_unica=eq.' + encodeURIComponent(opcoes.removerChaves[rc]),
-                                { method: 'DELETE', headers: sbHeaders() }
-                            );
+                            await fetch(SUPABASE_URL + '/rest/v1/fechamento_caixas?chave_unica=eq.' + encodeURIComponent(opcoes.removerChaves[rc]), { method: 'DELETE', headers: sbHeaders() });
                         }
                     } else if (opcoes.removerChave) {
-                        await fetch(
-                            SUPABASE_URL + '/rest/v1/fechamento_caixas?chave_unica=eq.' + encodeURIComponent(opcoes.removerChave),
-                            { method: 'DELETE', headers: sbHeaders() }
-                        );
+                        await fetch(SUPABASE_URL + '/rest/v1/fechamento_caixas?chave_unica=eq.' + encodeURIComponent(opcoes.removerChave), { method: 'DELETE', headers: sbHeaders() });
                     }
 
                     if (validas.length > 0) {
@@ -1750,45 +1536,23 @@
                             mapaPayload[objSb.chave_unica] = objSb;
                         }
                         var payload = Object.keys(mapaPayload).map(function (k) { return mapaPayload[k]; });
-
-                        var resCaixas = await fetch(
-                            SUPABASE_URL + '/rest/v1/fechamento_caixas?on_conflict=chave_unica',
-                            {
-                                method: 'POST',
-                                headers: sbHeaders({ 'Prefer': 'resolution=merge-duplicates,return=minimal' }),
-                                body: JSON.stringify(payload)
-                            }
-                        );
+                        var resCaixas = await fetch(SUPABASE_URL + '/rest/v1/fechamento_caixas?on_conflict=chave_unica', {
+                            method: 'POST', headers: sbHeaders({ 'Prefer': 'resolution=merge-duplicates,return=minimal' }), body: JSON.stringify(payload)
+                        });
                         if (!resCaixas.ok) throw new Error('HTTP ' + resCaixas.status);
                     }
 
-                    var estadoCombinado = Object.assign({}, ordensFechadas, {
-                        _marcacoes: ordensMarcadas,
-                        _historico: historicoOrdens,
-                        _baseResumo: baseRefResumo
-                    });
-
+                    var estadoCombinado = Object.assign({}, ordensFechadas, { _marcacoes: ordensMarcadas, _historico: historicoOrdens, _baseResumo: baseRefResumo });
                     var estadoPayload = {
-                        id: 'default',
-                        ordens_fechadas: estadoCombinado,
-                        rastreio_fabricas: rastreioFabricas,
-                        regras_extras: [],
-                        tema: document.getElementById('select-tema').value,
-                        atualizado_em: new Date().toISOString()
+                        id: 'default', ordens_fechadas: estadoCombinado, rastreio_fabricas: rastreioFabricas,
+                        regras_extras: [], tema: document.getElementById('select-tema').value, atualizado_em: new Date().toISOString()
                     };
-
-                    var resEstado = await fetch(
-                        SUPABASE_URL + '/rest/v1/fechamento_estado?on_conflict=id',
-                        {
-                            method: 'POST',
-                            headers: sbHeaders({ 'Prefer': 'resolution=merge-duplicates,return=minimal' }),
-                            body: JSON.stringify(estadoPayload)
-                        }
-                    );
+                    var resEstado = await fetch(SUPABASE_URL + '/rest/v1/fechamento_estado?on_conflict=id', {
+                        method: 'POST', headers: sbHeaders({ 'Prefer': 'resolution=merge-duplicates,return=minimal' }), body: JSON.stringify(estadoPayload)
+                    });
                     if (!resEstado.ok) throw new Error('HTTP ' + resEstado.status);
 
                     broadcastMudancaRealtime();
-
                     var c = document.getElementById('contador-salvo');
                     if (c) c.textContent = 'TP • ' + new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
                 } catch (e) {}
@@ -1797,18 +1561,9 @@
             function aplicarEstadoDoBanco(rawOrdensFechadas) {
                 if (!rawOrdensFechadas || typeof rawOrdensFechadas !== 'object') return;
                 var copia = Object.assign({}, rawOrdensFechadas);
-                if (copia._marcacoes && typeof copia._marcacoes === 'object') {
-                    ordensMarcadas = copia._marcacoes;
-                    delete copia._marcacoes;
-                }
-                if (Array.isArray(copia._historico)) {
-                    historicoOrdens = copia._historico;
-                    delete copia._historico;
-                }
-                if (copia._baseResumo && typeof copia._baseResumo === 'object') {
-                    baseRefResumo = copia._baseResumo;
-                    delete copia._baseResumo;
-                }
+                if (copia._marcacoes && typeof copia._marcacoes === 'object') { ordensMarcadas = copia._marcacoes; delete copia._marcacoes; }
+                if (Array.isArray(copia._historico)) { historicoOrdens = copia._historico; delete copia._historico; }
+                if (copia._baseResumo && typeof copia._baseResumo === 'object') { baseRefResumo = copia._baseResumo; delete copia._baseResumo; }
                 ordensFechadas = copia;
             }
 
@@ -1824,11 +1579,7 @@
                         fetch(SUPABASE_URL + '/rest/v1/fechamento_caixas?select=*&order=id.asc', { headers: sbHeaders() }),
                         fetch(SUPABASE_URL + '/rest/v1/fechamento_estado?id=eq.default&select=*', { headers: sbHeaders() })
                     ]);
-
-                    if (!resCaixas.ok || !resEstado.ok) {
-                        setLiveBadge(false, 'Erro');
-                        return false;
-                    }
+                    if (!resCaixas.ok || !resEstado.ok) { setLiveBadge(false, 'Erro'); return false; }
 
                     var rowsCaixas = await resCaixas.json();
                     var rowsEstado = await resEstado.json();
@@ -1851,14 +1602,8 @@
                     sincronizarRastreioFabricas();
                     salvar(true);
 
-                    if (!usuarioEstaEditandoCampo()) {
-                        renderizarTudo();
-                    } else {
-                        atualizarKPIs();
-                        renderizarFabricasPendentes();
-                        renderizarHistoricoSutil();
-                        atualizarBadgesBase();
-                    }
+                    if (!usuarioEstaEditandoCampo()) renderizarTudo();
+                    else { atualizarKPIs(); renderizarFabricasPendentes(); renderizarHistoricoSutil(); atualizarBadgesBase(); }
 
                     setLiveBadge(true, 'TP');
                     var c = document.getElementById('contador-salvo');
@@ -1874,63 +1619,37 @@
                 try {
                     var wsUrl = SUPABASE_URL.replace(/^https:/, 'wss:') + '/realtime/v1/websocket?apikey=' + encodeURIComponent(SUPABASE_ANON_KEY) + '&vsn=1.0.0';
                     rtSocket = new WebSocket(wsUrl);
-
                     rtSocket.onopen = function () {
                         setLiveBadge(true, 'TP');
-                        rtSocket.send(JSON.stringify({
-                            topic: 'realtime:public:fechamento_live',
-                            event: 'phx_join',
-                            payload: { config: { broadcast: { ack: false, self: false } } },
-                            ref: '1'
-                        }));
+                        rtSocket.send(JSON.stringify({ topic: 'realtime:public:fechamento_live', event: 'phx_join', payload: { config: { broadcast: { ack: false, self: false } } }, ref: '1' }));
                     };
-
                     rtSocket.onmessage = function (ev) {
                         try {
                             var msg = JSON.parse(ev.data);
-                            if (msg.event === 'broadcast' && msg.payload && msg.payload.sender !== CLIENT_ID) {
-                                carregarDoSupabase(true);
-                            }
+                            if (msg.event === 'broadcast' && msg.payload && msg.payload.sender !== CLIENT_ID) carregarDoSupabase(true);
                         } catch (err) {}
                     };
-
-                    rtSocket.onclose = function () {
-                        setLiveBadge(false, 'TP');
-                        setTimeout(iniciarRealtimeSupabase, 4000);
-                    };
-
-                    rtSocket.onerror = function () {
-                        setLiveBadge(false, 'TP');
-                    };
+                    rtSocket.onclose = function () { setLiveBadge(false, 'TP'); setTimeout(iniciarRealtimeSupabase, 4000); };
+                    rtSocket.onerror = function () { setLiveBadge(false, 'TP'); };
                 } catch (e) {}
-
                 if (pollTimer) clearInterval(pollTimer);
-                pollTimer = setInterval(function () {
-                    carregarDoSupabase(true);
-                }, 5000);
+                pollTimer = setInterval(function () { carregarDoSupabase(true); }, 5000);
             }
 
             function agendarSyncSupabase(opcoes) {
                 if (syncTimer) clearTimeout(syncTimer);
-                syncTimer = setTimeout(function () {
-                    sincronizarComSupabase(opcoes);
-                }, 250);
+                syncTimer = setTimeout(function () { sincronizarComSupabase(opcoes); }, 250);
             }
 
             function salvar(evitarSupabase, opcoesSb, imediato) {
                 try {
                     localStorage.setItem(STORAGE_KEY, JSON.stringify({
-                        linhas: linhas,
-                        ordensFechadas: ordensFechadas,
-                        rastreioFabricas: rastreioFabricas,
-                        ordensMarcadas: ordensMarcadas,
-                        historicoOrdens: historicoOrdens,
-                        baseCaixasFabrica: baseCaixasFabrica,
-                        baseRefResumo: baseRefResumo,
+                        linhas: linhas, ordensFechadas: ordensFechadas, rastreioFabricas: rastreioFabricas,
+                        ordensMarcadas: ordensMarcadas, historicoOrdens: historicoOrdens,
+                        baseCaixasFabrica: baseCaixasFabrica, baseRefResumo: baseRefResumo,
                         tema: document.getElementById('select-tema').value
                     }));
                 } catch (e) {}
-
                 if (!evitarSupabase) {
                     if (imediato) sincronizarComSupabase(opcoesSb);
                     else agendarSyncSupabase(opcoesSb);
@@ -1952,19 +1671,11 @@
                         if (Array.isArray(obj.linhas) && obj.linhas.length > 0) {
                             linhas = obj.linhas.map(function (item) {
                                 return {
-                                    ordem: String(item.ordem || ''),
-                                    caixa: String(item.caixa || ''),
-                                    produto: String(item.produto || ''),
-                                    cor: String(item.cor || ''),
-                                    grade: String(item.grade || ''),
-                                    situacao: String(item.situacao || ''),
-                                    dataEmbalagem: String(item.dataEmbalagem || ''),
-                                    dataSorter: String(item.dataSorter || ''),
-                                    fabrica: normalizarFabNum(item.fabrica),
-                                    acaoStatus: normalizarAcaoStatus(item.acaoStatus),
-                                    lote: String(item.lote || ''),
-                                    box: String(item.box || ''),
-                                    _dupTag: String(item._dupTag || '')
+                                    ordem: String(item.ordem || ''), caixa: String(item.caixa || ''), produto: String(item.produto || ''),
+                                    cor: String(item.cor || ''), grade: String(item.grade || ''), situacao: String(item.situacao || ''),
+                                    dataEmbalagem: String(item.dataEmbalagem || ''), dataSorter: String(item.dataSorter || ''),
+                                    fabrica: normalizarFabNum(item.fabrica), acaoStatus: normalizarAcaoStatus(item.acaoStatus),
+                                    lote: String(item.lote || ''), box: String(item.box || ''), _dupTag: String(item._dupTag || '')
                                 };
                             });
                             aplicarBaseNasLinhas(linhas, false);
@@ -1983,6 +1694,7 @@
                 if (tema === 'erp') document.body.classList.add('theme-erp');
                 var sel = document.getElementById('select-tema');
                 if (sel) sel.value = tema;
+                if (abaAtiva === 'analise') renderizarGraficosAnalise();
             }
 
             function escaparAttr(v) {
@@ -2012,8 +1724,7 @@
                 var htmlRelOrdem = '<option value="TODAS">Todas</option>';
 
                 for (var j = 0; j < lista.length; j++) {
-                    var o = lista[j];
-                    var m = getMarcacaoOrdem(o);
+                    var o = lista[j], m = getMarcacaoOrdem(o);
                     var tags = (ordensFechadas[o] ? ' [FECHADA]' : '') + (m.container ? ' [CNT]' : '') + (m.prioridade ? ' [PRIO]' : '');
                     htmlFiltro += '<option value="' + escaparAttr(o) + '"' + (filtroAtual === o ? ' selected' : '') + '>Ordem ' + escaparAttr(o) + tags + '</option>';
                     htmlFechar += '<option value="' + escaparAttr(o) + '"' + (fecharAtual === o ? ' selected' : '') + '>Ordem ' + escaparAttr(o) + tags + '</option>';
@@ -2028,10 +1739,7 @@
                 var keys = Object.keys(ordensFechadas).filter(function (k) { return Boolean(ordensFechadas[k]); });
                 var contEl = document.getElementById('lista-ordens-fechadas');
                 if (!contEl) return;
-                if (keys.length === 0) {
-                    contEl.innerHTML = '<span style="color:var(--text-muted); font-size:11px;">Nenhuma fechada</span>';
-                    return;
-                }
+                if (keys.length === 0) { contEl.innerHTML = '<span style="color:var(--text-muted); font-size:11px;">Nenhuma fechada</span>'; return; }
                 contEl.innerHTML = keys.map(function (ord) {
                     return '<span class="ordem-pill">OC ' + escaparAttr(ord) + ' (' + escaparAttr(ordensFechadas[ord]) + ')' +
                         '<button type="button" data-reabrir-ord="' + escaparAttr(ord) + '">×</button></span>';
@@ -2068,40 +1776,22 @@
                 for (var i = 0; i < rows.length; i++) {
                     var rawRow = rows[i], map = {};
                     Object.keys(rawRow).forEach(function (k) { map[normalizarChaveColuna(k)] = formatarCelulaExcel(rawRow[k]); });
-
                     var caixaRaw = map['caixa'] || map['sscc'] || map['codigocaixa'] || '';
                     if (caixaRaw && /^\d{18}$/.test(caixaRaw)) caixaRaw = '00' + caixaRaw;
-
                     var prodRaw = map['produto'] || '';
                     if (prodRaw && /^\d{1,4}$/.test(prodRaw)) prodRaw = prodRaw.padStart(5, '0');
-
                     var gradeRaw = map['tamgrade'] || map['grade'] || '';
                     if (gradeRaw && /^\d{1,4}$/.test(gradeRaw)) gradeRaw = gradeRaw.padStart(5, '0');
-
-                    var situacaoRaw = map['situacao'] || map['status'] || '', corRaw = map['cor'] || '';
-                    var fabManual = normalizarFabNum(map['fabrica'] || '');
-
                     var reg = {
-                        ordem: map['ordemsiag'] || map['ordem'] || '',
-                        caixa: caixaRaw,
-                        produto: prodRaw,
-                        cor: corRaw,
-                        grade: gradeRaw,
-                        situacao: situacaoRaw,
+                        ordem: map['ordemsiag'] || map['ordem'] || '', caixa: caixaRaw, produto: prodRaw,
+                        cor: map['cor'] || '', grade: gradeRaw, situacao: map['situacao'] || map['status'] || '',
                         dataEmbalagem: map['dataembalagem'] || map['dtembalagem'] || '',
                         dataSorter: map['datasorter'] || map['dtsorter'] || '',
-                        fabrica: fabManual,
+                        fabrica: normalizarFabNum(map['fabrica'] || ''),
                         acaoStatus: normalizarAcaoStatus(map['acaostatus'] || 'Pendente'),
-                        lote: map['lote'] || map['codigo3'] || '',
-                        box: map['box'] || map['codigo1'] || '',
-                        _dupTag: ''
+                        lote: map['lote'] || map['codigo3'] || '', box: map['box'] || map['codigo1'] || '', _dupTag: ''
                     };
-
-                    if (!reg.fabrica) {
-                        var fabDaBase = buscarFabricaNaBase(reg);
-                        if (fabDaBase) reg.fabrica = fabDaBase;
-                    }
-
+                    if (!reg.fabrica) { var fabDaBase = buscarFabricaNaBase(reg); if (fabDaBase) reg.fabrica = fabDaBase; }
                     if (!ehVazia(reg)) regs.push(reg);
                 }
                 return regs;
@@ -2109,7 +1799,6 @@
 
             function aplicarNovosRegistrosComVerificacaoOrdem(novosRegs, forcarSubstituirTudo) {
                 if (!novosRegs || novosRegs.length === 0) return { adicionados: 0, substituidos: 0, ignorados: 0 };
-
                 aplicarBaseNasLinhas(novosRegs, false);
 
                 var ordensExistentesMap = {};
@@ -2117,65 +1806,45 @@
                     var oEx = String(linhas[i].ordem || '').trim();
                     if (oEx) ordensExistentesMap[oEx] = true;
                 }
-
-                var ordensNovasSet = {};
-                var ordensRepetidas = [];
+                var ordensNovasSet = {}, ordensRepetidas = [];
                 for (var n = 0; n < novosRegs.length; n++) {
                     var oNv = String(novosRegs[n].ordem || '').trim();
                     if (oNv) {
                         ordensNovasSet[oNv] = true;
-                        if (ordensExistentesMap[oNv] && ordensRepetidas.indexOf(oNv) === -1) {
-                            ordensRepetidas.push(oNv);
-                        }
+                        if (ordensExistentesMap[oNv] && ordensRepetidas.indexOf(oNv) === -1) ordensRepetidas.push(oNv);
                     }
                 }
-
                 var ordensParaSubstituir = {};
-                if (forcarSubstituirTudo) {
-                    Object.keys(ordensNovasSet).forEach(function (o) { ordensParaSubstituir[o] = true; });
-                } else if (ordensRepetidas.length > 0) {
+                if (forcarSubstituirTudo) Object.keys(ordensNovasSet).forEach(function (o) { ordensParaSubstituir[o] = true; });
+                else if (ordensRepetidas.length > 0) {
                     if (confirm('Substituir ordem(ns) já lançada(s): ' + ordensRepetidas.join(', ') + '?')) {
                         ordensRepetidas.forEach(function (o) { ordensParaSubstituir[o] = true; });
                     }
                 }
 
-                var chavesRemovidas = [];
-                var substituidosQtd = 0;
+                var chavesRemovidas = [], substituidosQtd = 0;
                 if (Object.keys(ordensParaSubstituir).length > 0) {
                     linhas = linhas.filter(function (r) {
                         if (ehVazia(r)) return false;
                         var o = String(r.ordem || '').trim();
-                        if (ordensParaSubstituir[o]) {
-                            chavesRemovidas.push(chaveUnicaLinha(r));
-                            substituidosQtd++;
-                            return false;
-                        }
+                        if (ordensParaSubstituir[o]) { chavesRemovidas.push(chaveUnicaLinha(r)); substituidosQtd++; return false; }
                         return true;
                     });
                 }
 
                 var chavesExistentes = {};
-                for (var k = 0; k < linhas.length; k++) {
-                    if (!ehVazia(linhas[k])) chavesExistentes[chaveUnicaLinha(linhas[k])] = true;
-                }
-
+                for (var k = 0; k < linhas.length; k++) if (!ehVazia(linhas[k])) chavesExistentes[chaveUnicaLinha(linhas[k])] = true;
                 var adicionados = 0, ignorados = 0;
                 for (var rIdx = 0; rIdx < novosRegs.length; rIdx++) {
-                    var item = novosRegs[rIdx];
-                    var ch = chaveUnicaLinha(item);
+                    var item = novosRegs[rIdx], ch = chaveUnicaLinha(item);
                     if (chavesExistentes[ch]) ignorados++;
-                    else {
-                        chavesExistentes[ch] = true;
-                        linhas.push(item);
-                        adicionados++;
-                    }
+                    else { chavesExistentes[ch] = true; linhas.push(item); adicionados++; }
                 }
 
                 registrarOrdensNoHistorico(Object.keys(ordensNovasSet));
                 sincronizarRastreioFabricas();
                 salvar(false, chavesRemovidas.length > 0 ? { removerChaves: chavesRemovidas } : undefined, true);
                 renderizarTudo();
-
                 return { adicionados: adicionados, substituidos: substituidosQtd, ignorados: ignorados };
             }
 
@@ -2183,7 +1852,6 @@
                 var files = Array.prototype.slice.call(fileList || []);
                 if (files.length === 0) return;
                 while (linhas.length > 0 && ehVazia(linhas[linhas.length - 1])) linhas.pop();
-
                 var idxArquivo = 0, acumRegs = [];
                 function lerProximo() {
                     if (idxArquivo >= files.length) {
@@ -2210,7 +1878,7 @@
             }
             window.addEventListener('dragenter', function (ev) {
                 if (!contemArquivos(ev)) return;
-                ev.preventDefault(); dragCounter++; dropOverlay.classList.add('open'); painelPrincipal.classList.add('drag-over');
+                ev.preventDefault(); dragCounter++; dropOverlay.classList.add('open'); if (painelPrincipal) painelPrincipal.classList.add('drag-over');
             });
             window.addEventListener('dragover', function (ev) {
                 if (!contemArquivos(ev)) return;
@@ -2219,11 +1887,11 @@
             window.addEventListener('dragleave', function (ev) {
                 if (!contemArquivos(ev)) return;
                 dragCounter = Math.max(0, dragCounter - 1);
-                if (dragCounter === 0) { dropOverlay.classList.remove('open'); painelPrincipal.classList.remove('drag-over'); }
+                if (dragCounter === 0) { dropOverlay.classList.remove('open'); if (painelPrincipal) painelPrincipal.classList.remove('drag-over'); }
             });
             window.addEventListener('drop', function (ev) {
                 if (!contemArquivos(ev)) return;
-                ev.preventDefault(); dragCounter = 0; dropOverlay.classList.remove('open'); painelPrincipal.classList.remove('drag-over');
+                ev.preventDefault(); dragCounter = 0; dropOverlay.classList.remove('open'); if (painelPrincipal) painelPrincipal.classList.remove('drag-over');
                 if (ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files.length > 0) importarVariosArquivos(ev.dataTransfer.files);
             });
 
@@ -2241,7 +1909,6 @@
                 var padraoInicioRegistro = /(?:^|\s)(\d{7,9})(?=\s+\d{12,})/g;
                 var indices = [], match;
                 while ((match = padraoInicioRegistro.exec(normalizado)) !== null) indices.push(match.index + (match[0].length - match[1].length));
-
                 var blocos = [];
                 if (indices.length > 0) {
                     for (var i = 0; i < indices.length; i++) {
@@ -2254,7 +1921,6 @@
                         if (t && !(t.toLowerCase().indexOf('ordem') === 0 && t.toLowerCase().indexOf('caixa') !== -1)) blocos.push(t);
                     });
                 }
-
                 var registros = [];
                 for (var b = 0; b < blocos.length; b++) {
                     var tokens = extrairTokens(blocos[b]);
@@ -2270,11 +1936,9 @@
                     var reg = {
                         ordem: ordem, caixa: caixa, produto: produto, cor: cor, grade: grade,
                         situacao: situacao, dataEmbalagem: datas[0] || '', dataSorter: datas[1] || '',
-                        fabrica: '',
-                        acaoStatus: 'Pendente',
+                        fabrica: '', acaoStatus: 'Pendente',
                         lote: numsFinais.length >= 2 ? numsFinais[0] : '',
-                        box: numsFinais.length >= 2 ? numsFinais[1] : (numsFinais[0] || ''),
-                        _dupTag: ''
+                        box: numsFinais.length >= 2 ? numsFinais[1] : (numsFinais[0] || ''), _dupTag: ''
                     };
                     var fabBase = buscarFabricaNaBase(reg);
                     if (fabBase) reg.fabrica = fabBase;
@@ -2330,6 +1994,12 @@
                 document.getElementById('kpi-solicitada').textContent = qtdSol;
                 document.getElementById('kpi-ok').textContent = qtdOk;
                 document.getElementById('kpi-ordens-fechadas').textContent = qtdFechadas;
+
+                // Badge da aba Sugestões Analíticas (ordens abertas)
+                var resumo = calcularResumoOrdens();
+                var abertasCount = Object.keys(resumo).filter(function (o) { return !resumo[o].fechada; }).length;
+                var bSug = document.getElementById('badge-sugestoes');
+                if (bSug) bSug.textContent = abertasCount;
             }
 
             function badgeDiagnostico(diag, fabVal) {
@@ -2341,7 +2011,7 @@
                 return '<span class="badge b-outros">-</span>';
             }
 
-            function passaFiltrosAtuais(r) {
+            function passaFiltrosAtuais(r, resumoOrdensCache) {
                 if (ehVazia(r)) return false;
                 var busca = String(document.getElementById('campo-busca').value || '').trim().toLowerCase();
                 var filtroOrdem = document.getElementById('filtro-ordem').value;
@@ -2349,7 +2019,9 @@
                 var filtroFab = document.getElementById('filtro-fabrica').value;
                 var filtroDiag = document.getElementById('filtro-diagnostico').value;
                 var filtroAcao = document.getElementById('filtro-acao').value;
+                var filtroPerfil = document.getElementById('filtro-perfil-ordem').value;
                 var filtroFech = document.getElementById('filtro-fechamento').value;
+
                 var diag = diagnosticarLinha(r), fabVal = String(r.fabrica || ''), acaoAtual = normalizarAcaoStatus(r.acaoStatus);
                 var ordStr = String(r.ordem || '').trim(), ordemEstaFechada = Boolean(ordStr && ordensFechadas[ordStr]);
                 var marc = getMarcacaoOrdem(ordStr);
@@ -2364,6 +2036,12 @@
                 if (filtroAcao !== 'TODAS' && acaoAtual !== filtroAcao) return false;
                 if (filtroFech === 'FECHADAS' && !ordemEstaFechada) return false;
                 if (filtroFech === 'ABERTAS' && ordemEstaFechada) return false;
+
+                if (filtroPerfil !== 'TODAS') {
+                    var infoOrd = (resumoOrdensCache && ordStr) ? resumoOrdensCache[ordStr] : null;
+                    if (!infoOrd || infoOrd.perfil !== filtroPerfil) return false;
+                }
+
                 if (busca) {
                     var txt = (r.ordem + ' ' + r.caixa + ' ' + r.produto + ' ' + r.cor + ' ' + r.grade + ' ' + r.situacao + ' ' + r.lote + ' ' + r.box).toLowerCase();
                     if (txt.indexOf(busca) === -1) return false;
@@ -2373,9 +2051,10 @@
 
             function renderizarTabela() {
                 var tbody = document.getElementById('tbody-dados'), html = '';
+                var resumoOrdens = calcularResumoOrdens();
                 for (var i = 0; i < linhas.length; i++) {
                     var r = linhas[i], vazia = ehVazia(r);
-                    if (!vazia && !passaFiltrosAtuais(r)) continue;
+                    if (!vazia && !passaFiltrosAtuais(r, resumoOrdens)) continue;
                     var diag = diagnosticarLinha(r), fabVal = String(r.fabrica || ''), acaoAtual = normalizarAcaoStatus(r.acaoStatus);
                     var ordStr = String(r.ordem || '').trim(), ordemEstaFechada = Boolean(ordStr && ordensFechadas[ordStr]);
                     var marc = getMarcacaoOrdem(ordStr);
@@ -2421,6 +2100,218 @@
                 tbody.innerHTML = html || '<tr><td colspan="16" style="padding:18px; text-align:center; color:var(--text-muted); font-size:12px;">Sem registros</td></tr>';
             }
 
+            /* === TELA 2: SUGESTÕES ANALÍTICAS & GRÁFICOS === */
+            function getThemeTextColor() {
+                return document.body.classList.contains('theme-dark') ? '#cbd5e1' : '#334155';
+            }
+            function getThemeGridColor() {
+                return document.body.classList.contains('theme-dark') ? 'rgba(255,255,255,0.08)' : 'rgba(15,23,42,0.08)';
+            }
+
+            function renderizarGraficosAnalise() {
+                if (typeof Chart === 'undefined') return;
+                var txtColor = getThemeTextColor();
+                var gridColor = getThemeGridColor();
+
+                var validas = linhas.filter(function (r) { return !ehVazia(r); });
+                var qCd = 0, qFab = 0, qRem = 0, qRet = 0;
+                var fabCounts = [0, 0, 0, 0, 0, 0, 0, 0];
+
+                for (var i = 0; i < validas.length; i++) {
+                    var r = validas[i];
+                    var diag = diagnosticarLinha(r);
+                    if (diag === 'PEND_CD') qCd++;
+                    else if (diag === 'PEND_FAB') qFab++;
+                    else if (diag === 'REMARCACAO') qRem++;
+                    else if (diag === 'RETRABALHADA') qRet++;
+
+                    if (ehPendenciaFabricaAtiva(r)) {
+                        var f = Number(r.fabrica);
+                        if (f >= 1 && f <= 8) fabCounts[f - 1]++;
+                    }
+                }
+
+                var resumo = calcularResumoOrdens();
+                var pCd = 0, pFab = 0, pMista = 0;
+                Object.keys(resumo).forEach(function (ord) {
+                    var it = resumo[ord];
+                    if (it.fechada) return;
+                    if (it.perfil === 'APENAS_CD') pCd++;
+                    else if (it.perfil === 'APENAS_FAB') pFab++;
+                    else if (it.perfil === 'MISTAS') pMista++;
+                });
+
+                // 1. Rosca: Diagnósticos
+                var ctxDiag = document.getElementById('chart-diagnosticos');
+                if (ctxDiag) {
+                    if (chartDiagInst) chartDiagInst.destroy();
+                    chartDiagInst = new Chart(ctxDiag, {
+                        type: 'doughnut',
+                        data: {
+                            labels: ['Pend. CD', 'Pend. Fábrica', 'Remarcação', 'Retrabalhada'],
+                            datasets: [{
+                                data: [qCd, qFab, qRem, qRet],
+                                backgroundColor: ['#6d28d9', '#dc2626', '#0f766e', '#d97706'],
+                                borderWidth: 1,
+                                borderColor: document.body.classList.contains('theme-dark') ? '#181d26' : '#ffffff'
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            cutout: '58%',
+                            plugins: {
+                                legend: { position: 'bottom', labels: { color: txtColor, boxWidth: 12, font: { size: 11 } } }
+                            }
+                        }
+                    });
+                }
+
+                // 2. Barras: Fábricas
+                var ctxFab = document.getElementById('chart-fabricas');
+                if (ctxFab) {
+                    if (chartFabInst) chartFabInst.destroy();
+                    chartFabInst = new Chart(ctxFab, {
+                        type: 'bar',
+                        data: {
+                            labels: ['F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7', 'F8'],
+                            datasets: [{
+                                label: 'Caixas',
+                                data: fabCounts,
+                                backgroundColor: '#dc2626',
+                                borderRadius: 4
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: { legend: { display: false } },
+                            scales: {
+                                x: { ticks: { color: txtColor, font: { size: 11 } }, grid: { display: false } },
+                                y: { beginAtZero: true, ticks: { color: txtColor, precision: 0, font: { size: 11 } }, grid: { color: gridColor } }
+                            }
+                        }
+                    });
+                }
+
+                // 3. Barras Horizontais: Perfil das Ordens Abertas
+                var ctxPerf = document.getElementById('chart-perfil-ordens');
+                if (ctxPerf) {
+                    if (chartPerfilInst) chartPerfilInst.destroy();
+                    chartPerfilInst = new Chart(ctxPerf, {
+                        type: 'bar',
+                        data: {
+                            labels: ['Apenas CD', 'Mistas', 'Apenas Fábrica'],
+                            datasets: [{
+                                label: 'Ordens',
+                                data: [pCd, pMista, pFab],
+                                backgroundColor: ['#16a34a', '#d97706', '#dc2626'],
+                                borderRadius: 4
+                            }]
+                        },
+                        options: {
+                            indexAxis: 'y',
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: { legend: { display: false } },
+                            scales: {
+                                x: { beginAtZero: true, ticks: { color: txtColor, precision: 0, font: { size: 11 } }, grid: { color: gridColor } },
+                                y: { ticks: { color: txtColor, font: { size: 11, weight: 'bold' } }, grid: { display: false } }
+                            }
+                        }
+                    });
+                }
+            }
+
+            function renderizarTabelaAnalise() {
+                var tbody = document.getElementById('tbody-analise');
+                if (!tbody) return;
+                var busca = String(document.getElementById('analise-busca').value || '').trim().toLowerCase();
+                var filtroPerfil = document.getElementById('analise-filtro-perfil').value;
+                var incluirFechadas = document.getElementById('analise-incluir-fechadas').checked;
+
+                var resumo = calcularResumoOrdens();
+                var lista = Object.keys(resumo).map(function (k) { return resumo[k]; });
+
+                lista = lista.filter(function (it) {
+                    if (!incluirFechadas && it.fechada) return false;
+                    if (filtroPerfil !== 'TODAS' && it.perfil !== filtroPerfil) return false;
+                    if (busca && it.ordem.toLowerCase().indexOf(busca) === -1) return false;
+                    return true;
+                });
+
+                // Ordenação inteligente:
+                // 1) Container primeiro
+                // 2) Prioridade manual
+                // 3) Perfil: APENAS_CD -> MISTAS -> APENAS_FAB -> OUTRAS
+                // 4) Menor quantidade de pendências ativas
+                var pesoPerfil = { 'APENAS_CD': 1, 'MISTAS': 2, 'APENAS_FAB': 3, 'OUTRAS': 4 };
+                lista.sort(function (a, b) {
+                    if (a.fechada !== b.fechada) return a.fechada ? 1 : -1;
+                    if (a.container !== b.container) return a.container ? -1 : 1;
+                    if (a.prioridade !== b.prioridade) return a.prioridade ? -1 : 1;
+                    var pa = pesoPerfil[a.perfil] || 9, pb = pesoPerfil[b.perfil] || 9;
+                    if (pa !== pb) return pa - pb;
+                    if (a.ativas !== b.ativas) return a.ativas - b.ativas;
+                    return a.ordem.localeCompare(b.ordem);
+                });
+
+                var html = '';
+                for (var i = 0; i < lista.length; i++) {
+                    var it = lista[i];
+                    var badges = [];
+                    if (it.container) badges.push('<span class="badge b-cnt">CONTAINER</span>');
+                    if (it.prioridade) badges.push('<span class="badge b-prio">PRIO</span>');
+                    if (it.perfil === 'APENAS_CD') badges.push('<span class="badge b-rapida">FECHAMENTO RÁPIDO</span>');
+                    else if (it.perfil === 'MISTAS') badges.push('<span class="badge b-mista">MISTA</span>');
+                    else if (it.perfil === 'APENAS_FAB') badges.push('<span class="badge b-fab">FÁBRICA</span>');
+
+                    var statusBadge = it.fechada ? '<span class="badge b-fech">FECHADA</span>' : '<span class="badge b-aberta">ABERTA</span>';
+                    var partes = [];
+                    if (it.cd > 0) partes.push(it.cd + ' pend. CD');
+                    if (it.fab > 0) partes.push(it.fab + ' fáb.');
+                    if (it.rem > 0) partes.push(it.rem + ' rem.');
+                    if (it.ret > 0) partes.push(it.ret + ' retrab.');
+                    var detalhe = partes.length ? partes.join(' • ') : 'Sem pendências';
+
+                    var corBarra = it.score >= 75 ? '#16a34a' : (it.score >= 45 ? '#d97706' : '#dc2626');
+
+                    html += '<tr>' +
+                        '<td style="font-family:monospace; color:var(--text-muted);">' + (i + 1) + '</td>' +
+                        '<td><strong style="font-family:monospace;">' + escaparAttr(it.ordem) + '</strong></td>' +
+                        '<td>' + badges.join(' ') + '</td>' +
+                        '<td>' + statusBadge + '</td>' +
+                        '<td style="font-family:monospace; font-size:11.5px;">' + escaparAttr(detalhe) + '</td>' +
+                        '<td style="font-family:monospace; font-weight:700;">' + it.ativas + (it.ok > 0 ? ' <span style="color:var(--text-muted); font-weight:400;">(' + it.ok + ' ok)</span>' : '') + '</td>' +
+                        '<td style="white-space:nowrap;">' +
+                            '<div class="score-bar-wrap"><div class="score-bar-fill" style="width:' + it.score + '%; background:' + corBarra + ';"></div></div>' +
+                            '<span style="font-family:monospace; font-size:11px; font-weight:700;">' + it.score + '%</span>' +
+                        '</td>' +
+                        '<td style="white-space:nowrap;">' +
+                            '<button type="button" class="icon-btn" data-analise-ver="' + escaparAttr(it.ordem) + '">Ver na Grade</button> ' +
+                            (it.fechada
+                                ? '<button type="button" class="icon-btn" data-analise-reabrir="' + escaparAttr(it.ordem) + '">Reabrir</button>'
+                                : '<button type="button" class="btn btn-primary" style="padding:3px 8px; font-size:11px;" data-analise-fechar="' + escaparAttr(it.ordem) + '">Fechar Ordem</button>') +
+                        '</td>' +
+                        '</tr>';
+                }
+
+                tbody.innerHTML = html || '<tr><td colspan="8" style="padding:18px; text-align:center; color:var(--text-muted);">Nenhuma ordem encontrada</td></tr>';
+            }
+
+            function trocarAba(tab) {
+                abaAtiva = tab;
+                document.querySelectorAll('.view-tab-btn').forEach(function (b) {
+                    b.classList.toggle('active', b.getAttribute('data-tab') === tab);
+                });
+                document.getElementById('view-operacao').style.display = (tab === 'operacao') ? 'block' : 'none';
+                document.getElementById('view-analise').style.display = (tab === 'analise') ? 'block' : 'none';
+                if (tab === 'analise') {
+                    renderizarTabelaAnalise();
+                    renderizarGraficosAnalise();
+                }
+            }
+
             function montarAnaliseOrdem(ord) {
                 var pendFabPorFab = {}, pendCd = 0, remarcacao = 0, retrabalhada = 0;
                 for (var i = 0; i < linhas.length; i++) {
@@ -2449,19 +2340,16 @@
                 if (!tbody) return;
                 var busca = String(document.getElementById('acomp-busca').value || '').trim().toLowerCase();
                 var todas = listarTodasOrdens(), html = '', exibidas = 0;
-
                 for (var i = 0; i < todas.length; i++) {
                     var ord = todas[i], marc = getMarcacaoOrdem(ord), fechada = Boolean(ordensFechadas[ord]);
                     if (acompFiltroModo === 'CNT' && !marc.container) continue;
                     if (acompFiltroModo === 'PRIO' && !marc.prioridade) continue;
                     if (busca && ord.toLowerCase().indexOf(busca) === -1) continue;
-
                     exibidas++;
                     var badges = [];
                     if (marc.container) badges.push('<span class="badge b-cnt">CNT</span>');
                     if (marc.prioridade) badges.push('<span class="badge b-prio">PRIO</span>');
                     badges.push(fechada ? '<span class="badge b-fech">FECHADA</span>' : '<span class="badge b-aberta">ABERTA</span>');
-
                     html += '<tr>' +
                         '<td><strong style="font-family:monospace;">' + escaparAttr(ord) + '</strong></td>' +
                         '<td>' + badges.join(' ') + '</td>' +
@@ -2489,8 +2377,7 @@
             function formatarLinhaExcel(r) {
                 var diag = diagnosticarLinha(r);
                 var diagTxt = diag === 'REMARCACAO' ? 'REMARCACAO' : (diag === 'PEND_CD' ? 'PENDENCIA CD' : (diag === 'PEND_FAB' ? 'PENDENCIA FABRICA' : 'FOI RETRABALHADA'));
-                var ordStr = String(r.ordem || '').trim();
-                var marc = getMarcacaoOrdem(ordStr);
+                var ordStr = String(r.ordem || '').trim(), marc = getMarcacaoOrdem(ordStr);
                 return {
                     'Ordem SIAG': ordStr,
                     'Status Ordem': ordStr && ordensFechadas[ordStr] ? 'FECHADA' : 'ABERTA',
@@ -2533,7 +2420,8 @@
             function gerarRelatorioExcel(tipo) {
                 if (typeof XLSX === 'undefined') return;
                 var apenasFiltrados = document.getElementById('rel-apenas-filtrados').checked, fabSel = document.getElementById('rel-select-fabrica').value, ordSel = document.getElementById('rel-select-ordem').value;
-                var base = linhas.filter(function (r) { return !ehVazia(r) && (!apenasFiltrados || passaFiltrosAtuais(r)); });
+                var resumoCache = calcularResumoOrdens();
+                var base = linhas.filter(function (r) { return !ehVazia(r) && (!apenasFiltrados || passaFiltrosAtuais(r, resumoCache)); });
                 var wb = XLSX.utils.book_new(), nomeArquivo = 'relatorio-fechamento-2026.xlsx';
 
                 if (tipo === 'GERAL') {
@@ -2562,7 +2450,6 @@
                     });
                     nomeArquivo = 'relatorio-por-ordens.xlsx';
                 }
-
                 XLSX.writeFile(wb, nomeArquivo);
                 document.getElementById('modal-relatorios').classList.remove('open');
             }
@@ -2577,52 +2464,73 @@
                 renderizarFabricasPendentes();
                 atualizarKPIs();
                 renderizarTabela();
+                if (abaAtiva === 'analise') {
+                    renderizarTabelaAnalise();
+                    renderizarGraficosAnalise();
+                }
             }
+
+            // Listeners das abas
+            document.querySelectorAll('.view-tab-btn').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    trocarAba(this.getAttribute('data-tab'));
+                });
+            });
+
+            // Listeners da aba Análise
+            document.getElementById('analise-busca').addEventListener('input', renderizarTabelaAnalise);
+            document.getElementById('analise-filtro-perfil').addEventListener('change', renderizarTabelaAnalise);
+            document.getElementById('analise-incluir-fechadas').addEventListener('change', renderizarTabelaAnalise);
+            document.getElementById('tbody-analise').addEventListener('click', function (ev) {
+                var btnVer = ev.target.closest('button[data-analise-ver]');
+                if (btnVer) {
+                    var ord = btnVer.getAttribute('data-analise-ver');
+                    document.getElementById('filtro-ordem').value = ord;
+                    trocarAba('operacao');
+                    renderizarTabela();
+                    return;
+                }
+                var btnFech = ev.target.closest('button[data-analise-fechar]');
+                if (btnFech) {
+                    ordensFechadas[btnFech.getAttribute('data-analise-fechar')] = agoraCurto();
+                    salvar(false, undefined, true);
+                    renderizarTudo();
+                    return;
+                }
+                var btnReab = ev.target.closest('button[data-analise-reabrir]');
+                if (btnReab) {
+                    delete ordensFechadas[btnReab.getAttribute('data-analise-reabrir')];
+                    salvar(false, undefined, true);
+                    renderizarTudo();
+                }
+            });
 
             var modalBaseEl = document.getElementById('modal-base-dados');
             var inputBaseDb = document.getElementById('input-arquivo-base-db');
-
-            document.getElementById('btn-abrir-base-dados').addEventListener('click', function () {
-                atualizarBadgesBase();
-                modalBaseEl.classList.add('open');
-            });
+            document.getElementById('btn-abrir-base-dados').addEventListener('click', function () { atualizarBadgesBase(); modalBaseEl.classList.add('open'); });
             document.getElementById('btn-fechar-base-dados').addEventListener('click', function () { modalBaseEl.classList.remove('open'); });
-            document.getElementById('btn-enviar-planilha-base').addEventListener('click', function () {
-                inputBaseDb.value = '';
-                inputBaseDb.click();
-            });
-            inputBaseDb.addEventListener('change', function (ev) {
-                if (ev.target.files && ev.target.files.length > 0) importarPlanilhasBase(ev.target.files);
-            });
+            document.getElementById('btn-enviar-planilha-base').addEventListener('click', function () { inputBaseDb.value = ''; inputBaseDb.click(); });
+            inputBaseDb.addEventListener('change', function (ev) { if (ev.target.files && ev.target.files.length > 0) importarPlanilhasBase(ev.target.files); });
             document.getElementById('btn-aplicar-base-linhas-atuais').addEventListener('click', function () {
-                aplicarBaseNasLinhas(linhas, false);
-                sincronizarRastreioFabricas();
-                salvar(false, undefined, true);
-                renderizarTudo();
+                aplicarBaseNasLinhas(linhas, false); sincronizarRastreioFabricas(); salvar(false, undefined, true); renderizarTudo();
             });
             document.getElementById('btn-limpar-base-dados').addEventListener('click', function () {
                 if (!confirm('Limpar base de dados?')) return;
-                baseCaixasFabrica = {};
-                baseRefResumo = { total: 0, porFab: {}, atualizadoEm: '' };
-                salvar(false, undefined, true);
-                renderizarTudo();
+                baseCaixasFabrica = {}; baseRefResumo = { total: 0, porFab: {}, atualizadoEm: '' };
+                salvar(false, undefined, true); renderizarTudo();
             });
 
             document.getElementById('historico-ordens-lista').addEventListener('click', function (ev) {
                 var chip = ev.target.closest('button[data-hist-ordem]');
                 if (!chip) return;
-                var o = chip.getAttribute('data-hist-ordem');
-                var sel = document.getElementById('filtro-ordem');
-                sel.value = (sel.value === o) ? 'TODAS' : o;
-                renderizarTudo();
+                var o = chip.getAttribute('data-hist-ordem'), sel = document.getElementById('filtro-ordem');
+                sel.value = (sel.value === o) ? 'TODAS' : o; renderizarTudo();
             });
 
             var modalAcompEl = document.getElementById('modal-acompanhamento');
             document.getElementById('btn-abrir-acompanhamento').addEventListener('click', function () {
-                acompFiltroModo = 'TODOS';
-                document.getElementById('acomp-busca').value = '';
-                renderizarAcompanhamentoOrdens();
-                modalAcompEl.classList.add('open');
+                acompFiltroModo = 'TODOS'; document.getElementById('acomp-busca').value = '';
+                renderizarAcompanhamentoOrdens(); modalAcompEl.classList.add('open');
             });
             document.getElementById('btn-fechar-acompanhamento').addEventListener('click', function () { modalAcompEl.classList.remove('open'); });
             document.getElementById('btn-fechar-acompanhamento-rodape').addEventListener('click', function () { modalAcompEl.classList.remove('open'); });
@@ -2638,20 +2546,17 @@
                 var btnFil = ev.target.closest('button[data-acomp-filtrar]');
                 if (btnFil) {
                     document.getElementById('filtro-ordem').value = btnFil.getAttribute('data-acomp-filtrar');
-                    modalAcompEl.classList.remove('open');
-                    renderizarTudo();
+                    modalAcompEl.classList.remove('open'); trocarAba('operacao'); renderizarTudo();
                 }
             });
 
             document.getElementById('btn-marcar-container').addEventListener('click', function () {
                 var ord = document.getElementById('select-ordem-fechar').value || document.getElementById('filtro-ordem').value;
-                if (!ord || ord === 'TODAS') return;
-                alternarMarcacaoOrdem(ord, 'container');
+                if (!ord || ord === 'TODAS') return; alternarMarcacaoOrdem(ord, 'container');
             });
             document.getElementById('btn-marcar-prioridade').addEventListener('click', function () {
                 var ord = document.getElementById('select-ordem-fechar').value || document.getElementById('filtro-ordem').value;
-                if (!ord || ord === 'TODAS') return;
-                alternarMarcacaoOrdem(ord, 'prioridade');
+                if (!ord || ord === 'TODAS') return; alternarMarcacaoOrdem(ord, 'prioridade');
             });
 
             document.querySelectorAll('.kpi-card[data-kpi-filtro]').forEach(function (card) {
@@ -2664,6 +2569,7 @@
                         document.getElementById('filtro-fabrica').value = 'TODAS';
                         document.getElementById('filtro-diagnostico').value = 'TODOS';
                         document.getElementById('filtro-acao').value = 'TODAS';
+                        document.getElementById('filtro-perfil-ordem').value = 'TODAS';
                         document.getElementById('filtro-fechamento').value = 'TODAS';
                     } else {
                         var sel = document.getElementById('filtro-diagnostico');
@@ -2676,16 +2582,14 @@
             document.querySelectorAll('.kpi-card[data-acao-filtro]').forEach(function (card) {
                 card.addEventListener('click', function () {
                     var a = this.getAttribute('data-acao-filtro'), sel = document.getElementById('filtro-acao');
-                    sel.value = (sel.value === a) ? 'TODAS' : a;
-                    renderizarTudo();
+                    sel.value = (sel.value === a) ? 'TODAS' : a; renderizarTudo();
                 });
             });
 
             document.querySelectorAll('.kpi-card[data-fechamento-filtro]').forEach(function (card) {
                 card.addEventListener('click', function () {
                     var f = this.getAttribute('data-fechamento-filtro'), sel = document.getElementById('filtro-fechamento');
-                    sel.value = (sel.value === f) ? 'TODAS' : f;
-                    renderizarTudo();
+                    sel.value = (sel.value === f) ? 'TODAS' : f; renderizarTudo();
                 });
             });
 
@@ -2715,15 +2619,13 @@
             });
 
             document.getElementById('btn-toggle-rastreio').addEventListener('click', function () {
-                renderizarListaRastreio();
-                document.getElementById('painel-rastreio').classList.toggle('open');
+                renderizarListaRastreio(); document.getElementById('painel-rastreio').classList.toggle('open');
             });
             document.getElementById('grid-fabricas').addEventListener('click', function (ev) {
                 var card = ev.target.closest('button[data-fab-card]');
                 if (!card) return;
                 var f = card.getAttribute('data-fab-card'), sel = document.getElementById('filtro-fabrica');
-                sel.value = (sel.value === f) ? 'TODAS' : f;
-                renderizarTudo();
+                sel.value = (sel.value === f) ? 'TODAS' : f; renderizarTudo();
             });
             document.getElementById('btn-limpar-filtro-fab').addEventListener('click', function () {
                 document.getElementById('filtro-fabrica').value = 'TODAS'; renderizarTudo();
@@ -2744,11 +2646,8 @@
                     }
                     var chaveNova = !ehVazia(linhas[idx]) ? chaveUnicaLinha(linhas[idx]) : '';
                     var opcoes = (chaveAntiga && chaveNova && chaveAntiga !== chaveNova) ? { removerChave: chaveAntiga } : undefined;
-                    sincronizarRastreioFabricas();
-                    salvar(false, opcoes, false);
-                    renderizarHistoricoSutil();
-                    renderizarFabricasPendentes();
-                    atualizarKPIs();
+                    sincronizarRastreioFabricas(); salvar(false, opcoes, false);
+                    renderizarHistoricoSutil(); renderizarFabricasPendentes(); atualizarKPIs();
                 }
             });
 
@@ -2762,9 +2661,7 @@
                     if (campo === 'fabrica' && normalizarFabNum(target.value)) preencherMesmaRefNaMesmaOrdem(linhas[idx], target.value);
                     var chaveNova = !ehVazia(linhas[idx]) ? chaveUnicaLinha(linhas[idx]) : '';
                     var opcoes = (chaveAntiga && chaveNova && chaveAntiga !== chaveNova) ? { removerChave: chaveAntiga } : undefined;
-                    sincronizarRastreioFabricas();
-                    salvar(false, opcoes, true);
-                    renderizarTudo();
+                    sincronizarRastreioFabricas(); salvar(false, opcoes, true); renderizarTudo();
                 }
             });
 
@@ -2777,9 +2674,7 @@
                 if (btnDup) {
                     var iDup = Number(btnDup.getAttribute('data-dup'));
                     linhas.splice(iDup + 1, 0, Object.assign({}, linhas[iDup], { _dupTag: String(Date.now()).slice(-6) }));
-                    salvar(false, undefined, true);
-                    renderizarTudo();
-                    return;
+                    salvar(false, undefined, true); renderizarTudo(); return;
                 }
                 var btnDel = ev.target.closest('button[data-del]');
                 if (btnDel) {
@@ -2787,8 +2682,7 @@
                     var chaveRemovida = !ehVazia(linhas[iDel]) ? chaveUnicaLinha(linhas[iDel]) : '';
                     linhas.splice(iDel, 1);
                     if (!linhas.length) linhas.push(linhaVazia());
-                    salvar(false, chaveRemovida ? { removerChave: chaveRemovida } : undefined, true);
-                    renderizarTudo();
+                    salvar(false, chaveRemovida ? { removerChave: chaveRemovida } : undefined, true); renderizarTudo();
                 }
             });
 
@@ -2833,7 +2727,7 @@
                 document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
             });
 
-            ['campo-busca', 'filtro-ordem', 'filtro-marcador', 'filtro-diagnostico', 'filtro-acao', 'filtro-fechamento'].forEach(function (id) {
+            ['campo-busca', 'filtro-ordem', 'filtro-marcador', 'filtro-diagnostico', 'filtro-acao', 'filtro-perfil-ordem', 'filtro-fechamento'].forEach(function (id) {
                 document.getElementById(id).addEventListener(id === 'campo-busca' ? 'input' : 'change', renderizarTabela);
             });
             document.getElementById('filtro-fabrica').addEventListener('change', renderizarTudo);
